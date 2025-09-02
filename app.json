@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "Ciks",
+    "slug": "ciks",
+    "version": "1.0.0",
+    "sdkVersion": "51.0.0",
+    "orientation": "portrait",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "statusBarStyle": "light-content",
+      "bundleIdentifier": "com.tardasoft.ciks"
+    },
+    "android": {
+      "statusBarStyle": "light-content",
+      "navigationBarStyle": "light-content",
+      "softwareKeyboardLayoutMode": "pan",
+      "package": "com.tardasoft.ciks",
+      "statusBar": {
+        "backgroundColor": "#1a1a2e",
+        "style": "light-content"
+      },
+      "navigationBar": {
+        "backgroundColor": "#1a1a2e",
+        "style": "light-content"
+      },
+      "config": {
+        "googleMobileAdsAppId": "ca-app-pub-2891866243585939~6932373617"
+      }
+    },
+    "web": {},
+    "extra": {
+      "API_URL": "https://ciks-backend-production.up.railway.app",
+      "eas": {
+        "projectId": "90313ec8-3805-4ed6-99ce-407c54eb2d9c"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+.eas/
+dist/
+build/
+.DS_Store
+*.log
+coverage/
+android/
+ios/
+server/node_modules/
+server/.env
+
