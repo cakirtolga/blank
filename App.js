@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { StatusBar } from 'react-native';
+import { StatusBar, Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import 'react-native-gesture-handler';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -20,8 +21,11 @@ const App = () => {
         // Android için tam ekran ayarları
         const setFullScreen = async () => {
             try {
-                await NavigationBar.setBackgroundColorAsync('#1a1a2e');
-                await NavigationBar.setButtonStyleAsync('light');
+                if (Platform.OS === 'android') {
+                    await NavigationBar.setBackgroundColorAsync('transparent');
+                    await NavigationBar.setButtonStyleAsync('light');
+                    await NavigationBar.setVisibilityAsync('hidden');
+                }
             } catch (error) {
                 console.log('NavigationBar error:', error);
             }
@@ -46,12 +50,9 @@ const App = () => {
     }, []);
 
     return (
+        <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
-            <StatusBar 
-                barStyle="light-content" 
-                backgroundColor="#1a1a2e"
-                translucent={false}
-            />
+            <StatusBar hidden />
             <NavigationContainer>
                 <Stack.Navigator initialRouteName="Onboarding" screenOptions={{ headerShown: false }}>
                     <Stack.Screen name="Onboarding" component={OnboardingScreen} />
@@ -62,6 +63,7 @@ const App = () => {
                 </Stack.Navigator>
             </NavigationContainer>
         </SafeAreaProvider>
+        </GestureHandlerRootView>
     );
 };
 

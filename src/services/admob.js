@@ -1,7 +1,27 @@
-// AdMob Service - Production AdMob IDs
-// Real Ad Unit IDs for Production
-const INTERSTITIAL_AD_UNIT_ID = 'ca-app-pub-2891866243585939/1040633127'; // Production ID
-const REWARDED_AD_UNIT_ID = 'ca-app-pub-2891866243585939/1040633127'; // Production ID (same for now)
+// AdMob Service - Real ads in standalone builds, mock fallback in Expo Go
+let MobileAds = null;
+let InterstitialAd = null;
+let AdEventType = null;
+try {
+    const RNMobileAds = require('react-native-google-mobile-ads');
+    MobileAds = RNMobileAds.default;
+    InterstitialAd = RNMobileAds.InterstitialAd;
+    AdEventType = RNMobileAds.AdEventType;
+} catch (_) {
+    MobileAds = null;
+}
+
+// Real Ad Unit IDs per platform
+const INTERSTITIAL_AD_UNIT_ID_ANDROID = 'ca-app-pub-2891866243585939/1040633127';
+const INTERSTITIAL_AD_UNIT_ID_IOS = 'ca-app-pub-2891866243585939/6385347192';
+const getInterstitialId = () => {
+    try {
+        const { Platform } = require('react-native');
+        return Platform.OS === 'ios' ? INTERSTITIAL_AD_UNIT_ID_IOS : INTERSTITIAL_AD_UNIT_ID_ANDROID;
+    } catch (_) {
+        return INTERSTITIAL_AD_UNIT_ID_ANDROID;
+    }
+};
 
 class AdMobService {
     constructor() {
@@ -13,12 +33,16 @@ class AdMobService {
     // Initialize AdMob (Production Ready)
     async initialize() {
         try {
-            // Simulate initialization delay
-            await new Promise(resolve => setTimeout(resolve, 100));
-            this.isInitialized = true;
-            console.log('AdMob initialized successfully (Production IDs)');
-            console.log('App ID: ca-app-pub-2891866243585939~6932373617');
-            console.log('Unit ID: ca-app-pub-2891866243585939/1040633127');
+            if (MobileAds) {
+                await MobileAds().initialize();
+                this.isInitialized = true;
+                console.log('AdMob initialized (react-native-google-mobile-ads)');
+            } else {
+                // Mock fallback
+                await new Promise(resolve => setTimeout(resolve, 100));
+                this.isInitialized = true;
+                console.log('AdMob initialized (Mock Fallback)');
+            }
         } catch (error) {
             console.warn('AdMob initialization failed:', error);
         }
@@ -27,11 +51,29 @@ class AdMobService {
     // Load Interstitial Ad (Production Ready)
     async loadInterstitial() {
         try {
-            // Simulate loading delay
-            await new Promise(resolve => setTimeout(resolve, 500));
-            this.isInterstitialLoaded = true;
-            console.log('Interstitial ad loaded (Production Unit ID)');
-            console.log('Unit ID: ca-app-pub-2891866243585939/1040633127');
+            if (MobileAds && InterstitialAd && AdEventType) {
+                if (!this._interstitial) {
+                    this._interstitial = InterstitialAd.createForAdRequest(getInterstitialId(), {
+                        requestNonPersonalizedAdsOnly: true,
+                    });
+                    this._interstitial.addAdEventListener(AdEventType.LOADED, () => {
+                        this.isInterstitialLoaded = true;
+                    });
+                    this._interstitial.addAdEventListener(AdEventType.CLOSED, () => {
+                        this.isInterstitialLoaded = false;
+                        this._interstitial = null;
+                    });
+                    this._interstitial.addAdEventListener(AdEventType.ERROR, () => {
+                        this.isInterstitialLoaded = false;
+                    });
+                }
+                this._interstitial.load();
+            } else {
+                // Mock
+                await new Promise(resolve => setTimeout(resolve, 400));
+                this.isInterstitialLoaded = true;
+                console.log('Interstitial ad loaded (Mock)');
+            }
         } catch (error) {
             console.warn('Failed to load interstitial ad:', error);
             this.isInterstitialLoaded = false;
@@ -42,22 +84,15 @@ class AdMobService {
     async showInterstitial() {
         try {
             if (this.isInterstitialLoaded) {
-                // Simulate ad display
-                console.log('🎯 AdMob Interstitial Ad Shown (Production)');
-                console.log('💰 Real ad revenue will be generated');
-                console.log('Unit ID: ca-app-pub-2891866243585939/1040633127');
-                
-                // Show mock ad UI
+                if (this._interstitial && this._interstitial.show) {
+                    this._interstitial.show();
+                    return true;
+                }
+                // Mock UI fallback
                 this.showMockAdUI();
-                
-                // Simulate ad duration
-                await new Promise(resolve => setTimeout(resolve, 3000));
-                
-                // Hide mock ad UI
+                await new Promise(resolve => setTimeout(resolve, 2500));
                 this.hideMockAdUI();
-                
                 this.isInterstitialLoaded = false;
-                console.log('Interstitial ad closed (Production)');
                 return true;
             } else {
                 console.log('Interstitial ad not loaded');
@@ -137,14 +172,10 @@ class AdMobService {
     }
 
     // Set up event listeners (Mock)
-    setupEventListeners() {
-        console.log('AdMob event listeners setup (Mock)');
-    }
+    setupEventListeners() {}
 
     // Clean up event listeners (Mock)
-    removeEventListeners() {
-        console.log('AdMob event listeners removed (Mock)');
-    }
+    removeEventListeners() {}
 }
 
 // Create singleton instance

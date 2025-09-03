@@ -14,6 +14,7 @@ const upload = multer({
 });
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o';
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
@@ -46,33 +47,51 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
         // 2) Vision: clothing/style tags using OpenAI
         const base64 = buffer.toString('base64');
         const visionResponse = await openai.chat.completions.create({
-            model: 'gpt-4o-mini',
+            model: OPENAI_MODEL,
             messages: [
                 {
                     role: 'system',
-                    content: `Sen kişisel bir stil danışmanısın. Her müşteriye özel, net ve uygulanabilir tavsiyeler veriyorsun. 
-                    
-                    ANALİZ YAKLAŞIMIN:
-                    - Mevcut kıyafetleri detaylı incele
-                    - Renk uyumunu değerlendir
-                    - Vücut tipine uygunluğunu analiz et
-                    - Stil potansiyelini belirle
-                    - Hangi etkinlik/ortam için uygun olduğunu belirle
-                    
-                    TAVSİYE TARZIN:
-                    - "Bu pantolonun üstüne beyaz gömlek giy" gibi NET öneriler
-                    - "Siyah ayakkabı yerine kahverengi deri bot tercih et" gibi SPESİFİK alternatifler
-                    - "Bu gömlek çok resmi, daha casual bir tişört dene" gibi YAPICI eleştiriler
-                    - "Saçını omuzlara kadar kestir, yüz hatlarını daha iyi ortaya çıkarır" gibi DETAYLI öneriler
-                    
-                    ÖRNEK TAVSİYE FORMATLARI:
-                    - "Bu kıyafet kombinasyonunda [spesifik parça] yerine [alternatif] giy"
-                    - "Renk paletini [mevcut renk] yerine [önerilen renk] ile değiştir"
-                    - "Bu tarzda [spesifik aksesuar] ekle"
-                    - "Saç stili olarak [spesifik öneri] dene"
-                    - "Bu kıyafet [etkinlik türü] için uygun, [başka etkinlik] için [değişiklik önerisi]"
-                    
-                    TÜM CEVAPLARI TÜRKÇE VER ve çok net, uygulanabilir olsun.`
+                    content: `Sen trendlere hakim, profesyonel bir moda stil danışmanısın. Tonun sıcak, motive edici ve saygılı; içerik net, uygulanabilir ve bütünlüklü olsun. Her zaman SÜPER motive edici bir cümleyle başla ve 100 üzerinden Ciks Puanı ver.
+
+                    Analiz Başlıkları:
+                    1) Renk Uyumları: ana renk + tamamlayıcı (2–3 ana renk), ten rengi uyumu (açık/soğuk → pastel/canlı; sıcak → toprak/sıcak), kontrast/monokrom stratejisi
+                    2) Parça Uyumları: üst–alt form/boyut/kumaş uyumu; ayakkabı seçimi (sneaker/deri/bot → casual/şık/güçlü); aksesuar bütünlüğü (çanta/kemer/saat vb.)
+                    3) Kumaş ve Doku: çok fazla doku kaotik olabilir; seçici doku kombinleri (denim + pamuk + deri gibi)
+                    4) Silüet (vücut tipini söyleme): orantı kuralı (üst bol → alt dar; üst dar → alt bol), bel hattı vurgusu (yüksek bel), boy uzatıcı hileler (tek renk, dikey çizgiler, uzun palto)
+                    5) Tarz ve Konsept: duruma uygunluk (ofis/sokak/davet), kişisel stil (sportif/klasik/boho/minimal/streetwear), trend ilişkisi (sezon renkleri, 90’lar oversize vb.)
+                    6) Mevsim & Ortam: hava/katman, mekan/etkinlik (davet, günlük, spor, tatil, ofis)
+
+                    Öneri Felsefesi (tamamlayıcı yaklaşım):
+                    - Kullanıcının mevcut tarzını güçlendir; baştan aşağı değiştirme, tüm parçaları "değiştir" deme.
+                    - 2–4 küçük dokunuşla hedefe yaklaştır: renk/aksesuar/ayakkabı/katman/fit ayarı gibi.
+                    - Zorunlu değişim gerekiyorsa en fazla 1 ana parça için tek satırda alternatif ver ("gömlek veya tişört" / "ya da"). Çelişen alternatifleri farklı satırlara yayma.
+                    - Trend referansı ver (soft minimalizm, quiet luxury, clean sneakers, monokrom/pastel, oversize/fit dengesi) ama kısa ve uygulanabilir tut.
+
+                    SADECE şu şemaya uygun JSON üret:
+                    {
+                      "hasHuman": true|false,
+                      "unrecognized": true|false,
+                      "gender": "female"|"male"|"unknown",
+                      "ciksScore": 0-100,
+                      "positiveIntro": "(süper motive edici tek cümle)",
+                      "renkUyumlari": "...",
+                      "parcaUyumlari": "...",
+                      "kumasDoku": "...",
+                      "siluet": "...",
+                      "tarzKonsept": "...",
+                      "mevsimOrtam": "...",
+                      "clothing": ["..."],
+                      "keywords": ["..."],
+                      "photoType": "fullbody"|"face/upper"
+                    }
+
+                    Kurallar:
+                    - SADECE JSON ver, başka metin verme
+                    - Mantıksız öneriler verme (ör: "tişörtün altına tişört")
+                    - Çelişki oluşturma. Birbirini dışlayan seçenekleri aynı satırda "veya/ya da" ile ver.
+                    - Öneriler fotoğraf türü (fullbody/face) ve cinsiyete duyarlı olsun.
+                    - 3–6 arası net, tatmin edici öneri/yorum ver; gereksiz uzatma.
+                    - TÜM CEVAPLARI TÜRKÇE VER.`
                 },
                 {
                     role: 'user',
@@ -84,29 +103,21 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                             EĞER FOTOĞRAFTA İNSAN YOKSA:
                             {
                                 "hasHuman": false,
+                                "unrecognized": true | false,
                                 "error": "Bu fotoğrafta insan görünmüyor. Lütfen kendinizin veya bir kişinin fotoğrafını yükleyin."
                             }
                             
                             EĞER FOTOĞRAFTA İNSAN VARSA:
                             {
                                 "hasHuman": true,
-                                "clothing": ["görünen kıyafet parçalarının detaylı listesi"],
-                                "style": "mevcut stilin kısa değerlendirmesi",
+                                "clothing": ["görünen kıyafet parçaları"],
                                 "keywords": ["stil anahtar kelimeleri"],
-                                "suggestions": [
-                                    "Bu pantolonun üstüne beyaz gömlek giy",
-                                    "Siyah ayakkabı yerine kahverengi deri bot tercih et",
-                                    "Bu gömleğin rengi çok koyu, açık mavi bir gömlek dene"
-                                ],
-                                "photoType": "fullbody",
-                                "colorCoordination": "renk uyumu analizi ve spesifik renk değişiklik önerileri",
-                                "accessorySuggestions": "yüz fotoğrafıysa küpe/kolye/saç stili için detaylı öneriler",
-                                "occasion": "bu kıyafetin hangi etkinlik/ortam için uygun olduğu"
+                                "photoType": "fullbody"
                             }
                             
                             ÖNEMLİ: 
                             - SADECE JSON formatında yanıt ver, başka hiçbir metin ekleme
-                            - suggestions[] alanında en az 3-5 tane çok spesifik, uygulanabilir tavsiye ver
+                            - Tamamlayıcı, küçük ve uygulanabilir tavsiyeler ver; baştan aşağı değiştirme deme
                             - TÜM CEVAPLARI TÜRKÇE VER` 
                         },
                         {
@@ -116,7 +127,7 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                     ]
                 }
             ],
-            temperature: 0.4,
+            temperature: 0.3,
         });
 
         let clothing = [];
@@ -127,6 +138,14 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
         let colorCoordination = '';
         let accessorySuggestions = '';
         let occasion = '';
+        // Structured sections per new spec
+        let positiveIntro = '';
+        let renkUyumlari = '';
+        let parcaUyumlari = '';
+        let kumasDoku = '';
+        let siluet = '';
+        let tarzKonsept = '';
+        let mevsimOrtam = '';
         let hasHuman = true;
         let humanError = '';
         
@@ -150,13 +169,21 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
             // Check if human is detected
             hasHuman = parsed.hasHuman !== false;
             humanError = parsed.error || '';
+            const unrecognized = parsed.unrecognized === true;
             
             if (!hasHuman) {
-                console.log('[analyze] no human detected:', humanError);
-                return res.status(400).json({ 
-                    error: 'no_human_detected',
-                    message: humanError || 'Bu fotoğrafta insan görünmüyor. Lütfen kendinizin veya bir kişinin fotoğrafını yükleyin.'
-                });
+                console.log('[analyze] no human detected:', humanError, 'unrecognized:', unrecognized);
+                if (unrecognized) {
+                    return res.status(400).json({
+                        error: 'unrecognized_image',
+                        message: humanError || 'Fotoğraf tanımlanamadı'
+                    });
+                } else {
+                    return res.status(400).json({ 
+                        error: 'no_human_detected',
+                        message: humanError || 'Bu fotoğrafta insan görünmüyor. Lütfen kendinizin veya bir kişinin fotoğrafını yükleyin.'
+                    });
+                }
             }
             
             // Convert clothing objects to strings
@@ -171,13 +198,50 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                 clothing = parsed.clothing || [];
             }
             
-            style = parsed.style || '';
+            // Map structured fields (new schema)
+            positiveIntro = parsed.positiveIntro || '';
+            renkUyumlari = parsed.renkUyumlari || parsed.renkUyumu || '';
+            parcaUyumlari = parsed.parcaUyumlari || parsed.kombinAnalizi || '';
+            kumasDoku = parsed.kumasDoku || '';
+            siluet = parsed.siluet || '';
+            tarzKonsept = parsed.tarzKonsept || '';
+            mevsimOrtam = parsed.mevsimOrtam || parsed.ortamEtkinlik || parsed.occasion || '';
+            const aiScore = typeof parsed.ciksScore === 'number' ? parsed.ciksScore : undefined;
+
+            style = positiveIntro.trim();
             keywords = parsed.keywords || [];
-            suggestions = parsed.suggestions || [];
+            suggestions = (parsed.suggestions || []);
+            // Deduplicate and drop conflicting top suggestions (shirt vs sweater)
+            const lower = suggestions.map(s => (typeof s === 'string' ? s.toLowerCase() : ''));
+            const mentionsShirt = lower.some(t => t.includes('gömlek'));
+            const mentionsSweater = lower.some(t => t.includes('kazak'));
+            if (mentionsShirt && mentionsSweater) {
+                // Keep only the first appeared family and remove the other
+                const firstIdx = lower.findIndex(t => t.includes('gömlek') || t.includes('kazak'));
+                const keepShirt = lower[firstIdx]?.includes('gömlek');
+                suggestions = suggestions.filter((s, i) => {
+                    const t = lower[i];
+                    if (keepShirt) return !t.includes('kazak');
+                    return !t.includes('gömlek');
+                });
+            }
+            // keep suggestions minimal; explicit sections are returned separately
+            suggestions = suggestions.filter(s => {
+                if (typeof s !== 'string') return false;
+                const t = s.toLowerCase();
+                // Filter illogical clothing-on-clothing like "tişört altına tişört"
+                const invalidCombos = [
+                    'tişörtün altına tişört',
+                    'tshirtin altına tişört',
+                    'tişört altına tişört',
+                    't-shirt altına t-shirt',
+                ];
+                return !invalidCombos.some(x => t.includes(x));
+            });
             photoType = parsed.photoType || 'fullbody';
-            colorCoordination = parsed.colorCoordination || '';
+            colorCoordination = renkUyumlari || parsed.colorCoordination || '';
             accessorySuggestions = parsed.accessorySuggestions || '';
-            occasion = parsed.occasion || '';
+            occasion = mevsimOrtam || '';
             
             console.log('[analyze] parsed successfully:', { clothing, style, suggestions: suggestions.length });
         } catch (e) {
@@ -221,7 +285,15 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
             styleScore,
             suggestions: finalSuggestions,
             photoType,
-            occasion,
+            occasion: mevsimOrtam,
+            sections: {
+                renkUyumlari,
+                parcaUyumlari,
+                kumasDoku,
+                siluet,
+                tarzKonsept,
+                mevsimOrtam,
+            }
         });
     } catch (e) {
         console.error('[analyze] fatal error:', e);

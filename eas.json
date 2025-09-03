@@ -1,16 +1,22 @@
 {
-  "cli": { "version": ">= 3.13.1" },
-  "build": {
-    "production": { "android": { "buildType": "app-bundle" } },
-    "apk": { "android": { "buildType": "apk" } }
+  "cli": {
+    "version": ">= 3.13.1"
   },
-  "submit": { "production": {} }
-}
-{
-  "cli": { "version": ">= 3.13.1" },
   "build": {
-    "production": { "android": { "buildType": "app-bundle" } },
-    "apk": { "android": { "buildType": "apk" } }
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "channel": "production"
+    },
+    "apk": {
+      "android": {
+        "buildType": "apk"
+      },
+      "channel": "apk"
+    }
   },
-  "submit": { "production": {} }
+  "submit": {
+    "production": {}
+  }
 }

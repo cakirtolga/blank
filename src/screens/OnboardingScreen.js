@@ -22,7 +22,7 @@ const OnboardingScreen = ({ navigation }) => {
 
                 <View style={styles.descriptionContainer}>
                     <Text style={styles.description}>
-                        Fotoğrafını yükle, olmuş mu olmamış mı ve bu kıyafetle nereye gidebilirsin öğren. Tavsiye Al.
+                        Aynada fotoğrafını çek, olmuş mu olmamış mı öğren. Tavsiye Al.
                     </Text>
                 </View>
 
@@ -36,7 +36,7 @@ const OnboardingScreen = ({ navigation }) => {
                     </LinearGradient>
                 </TouchableOpacity>
 
-                <Text style={styles.footerText}>Sadece 3 tıklama ile tarzını keşfet!</Text>
+                <Text style={styles.footerText}>Sadece 3 tıklama ile ciks ol!</Text>
             </View>
         </LinearGradient>
     );

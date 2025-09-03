@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, Image } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { analyzeImage } from '../services/api';
 
@@ -23,6 +23,12 @@ const AnalysisScreen = ({ route, navigation }) => {
                         result: null,
                         error: error.message || 'Bu fotoğrafta insan görünmüyor. Lütfen kendinizin veya bir kişinin fotoğrafını yükleyin.',
                     });
+                } else if (error?.error === 'unrecognized_image') {
+                    navigation.replace('Result', {
+                        image,
+                        result: null,
+                        error: 'Fotoğraf tanımlanamadı. Lütfen daha net ve uygun bir fotoğraf yükleyin.',
+                    });
                 } else {
                     navigation.replace('Result', {
                         image,
@@ -33,7 +39,7 @@ const AnalysisScreen = ({ route, navigation }) => {
                             trendMatch: 55,
                             suggestions: ['Kontrast bir aksesuar ekleyebilirsin.'],
                         },
-                        error: 'Analiz sırasında bir sorun oluştu',
+                        error: 'Analiz sırasında bir sorun oluştu, fotoğrafı tanımlayamadım',
                     });
                 }
             }
@@ -44,17 +50,27 @@ const AnalysisScreen = ({ route, navigation }) => {
         };
     }, [image, navigation]);
 
+    const scale = useRef(new Animated.Value(1)).current;
+
+    useEffect(() => {
+        Animated.loop(
+            Animated.sequence([
+                Animated.timing(scale, { toValue: 1.15, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+                Animated.timing(scale, { toValue: 1.0, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true })
+            ])
+        ).start();
+    }, [scale]);
+
     return (
-        <LinearGradient colors={["#0a0a0a", "#1a1a2e", "#2d1b69", "#11998e"]} style={styles.container}>
-            <View style={styles.logoContainer}>
-                <Image 
-                    source={require('../img/ciks512x512.png')} 
-                    style={styles.logoImage}
-                    resizeMode="contain"
-                />
-            </View>
-            <View style={styles.content}>
-                <ActivityIndicator size="large" color="#fff" />
+        <LinearGradient colors={["#000000", "#1a1a2e", "#2d1b69", "#11998e"]} style={styles.container}>
+            <View style={styles.centerArea}>
+                <Animated.View style={[styles.logoCircle, { transform: [{ scale }] }]}>
+                    <Animated.Image 
+                        source={require('../img/ciks512x512.png')} 
+                        style={styles.heroLogo}
+                        resizeMode="contain"
+                    />
+                </Animated.View>
                 <Text style={styles.text}>Stil değerlendiriliyor...</Text>
             </View>
         </LinearGradient>
@@ -65,27 +81,20 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
-    logoContainer: {
-        width: 50,
-        height: 50,
-        borderRadius: 25,
-        backgroundColor: 'white',
+    centerArea: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+    heroLogo: { width: 120, height: 120 },
+    logoCircle: {
+        width: 160,
+        height: 160,
+        borderRadius: 80,
+        backgroundColor: '#FFFFFF',
         justifyContent: 'center',
         alignItems: 'center',
-        alignSelf: 'center',
-        marginTop: 60,
-        marginBottom: 20,
         shadowColor: '#FFFFFF',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.7,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.6,
         shadowRadius: 12,
-        elevation: 8,
-        borderWidth: 2,
-        borderColor: '#FFFFFF',
-    },
-    logoImage: {
-        width: 30,
-        height: 30,
+        elevation: 10,
     },
     content: {
         flex: 1,
