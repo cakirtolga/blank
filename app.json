@@ -11,7 +11,6 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "statusBarStyle": "light-content",
       "bundleIdentifier": "com.tardasoft.ciks",
       "config": {
         "googleMobileAdsAppId": "ca-app-pub-2891866243585939~7530907900"
@@ -22,18 +21,8 @@
       }
     },
     "android": {
-      "statusBarStyle": "light-content",
-      "navigationBarStyle": "light-content",
       "softwareKeyboardLayoutMode": "pan",
       "package": "com.tardasoft.ciks",
-      "statusBar": {
-        "backgroundColor": "#1a1a2e",
-        "style": "light-content"
-      },
-      "navigationBar": {
-        "backgroundColor": "#1a1a2e",
-        "style": "light-content"
-      },
       "config": {
         "googleMobileAdsAppId": "ca-app-pub-2891866243585939~6932373617"
       },
@@ -66,7 +55,22 @@
       "url": "https://u.expo.dev/90313ec8-3805-4ed6-99ce-407c54eb2d9c"
     },
     "plugins": [
-      "react-native-google-mobile-ads"
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-2891866243585939~6932373617",
+          "iosAppId": "ca-app-pub-2891866243585939~7530907900"
+        }
+      ]
     ]
+    ,
+    "androidStatusBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "#1a1a2e"
+    },
+    "androidNavigationBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "#1a1a2e"
+    }
   }
 }

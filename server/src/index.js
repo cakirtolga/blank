@@ -31,6 +31,10 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
             originalname: req.file.originalname,
         });
         const buffer = req.file.buffer;
+        // Read personalization context
+        const deviceId = req.body?.deviceId || 'anonymous-device';
+        let preferences = {};
+        try { preferences = JSON.parse(req.body?.preferences || '{}'); } catch (_) { preferences = {}; }
 
         // 1) Color palette via Vibrant
         let colors = [];
@@ -100,6 +104,13 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                             type: 'text', 
                             text: `Bu fotoğrafı kişisel stil danışmanı gözüyle analiz et. ÖNCE fotoğrafta insan olup olmadığını kontrol et.
 
+                            Kullanıcı tercihlerine göre kişiselleştir: ${JSON.stringify(preferences)}.
+                            Beğeni sinyalleri: likeCount=${preferences.likeCount||0}, dislikeCount=${preferences.dislikeCount||0}. 
+                            Eğer dislikeCount > likeCount ise: önerilerini daha temkinli, küçük adımlarla ve alternatifli ver; eğer likeCount baskınsa: önceki yaklaşımı güçlendiren tamamlayıcı adımlar öner.
+                            Kullanıcının beğendiği etiketler (önceliklendir): ${(Array.isArray(preferences?.likedTags)?preferences.likedTags:[]).join(', ')}.
+                            Kullanıcının beğenmediği etiketler (kaçın): ${(Array.isArray(preferences?.dislikedTags)?preferences.dislikedTags:[]).join(', ')}.
+                            Bu tercihler doğrultusunda renk/aksesuar/fit/ortam önerilerini ince ayarla; fakat mevcut kombini güçlendiren tamamlayıcı bir yaklaşım sürdür.
+
                             EĞER FOTOĞRAFTA İNSAN YOKSA:
                             {
                                 "hasHuman": false,
@@ -120,7 +131,7 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                             - Tamamlayıcı, küçük ve uygulanabilir tavsiyeler ver; baştan aşağı değiştirme deme
                             - TÜM CEVAPLARI TÜRKÇE VER` 
                         },
-                        {
+                        { 
                             type: 'image_url',
                             image_url: { url: `data:image/jpeg;base64,${base64}` }
                         }

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { submitFeedback } from '../services/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const FeedbackScreen = ({ route, navigation }) => {
     const { image, result } = route?.params || {};
@@ -32,6 +33,29 @@ const FeedbackScreen = ({ route, navigation }) => {
         if (submitting) return;
         setSubmitting(true);
         try {
+            // Merge and persist preferences locally (device-scoped)
+            const KEY = 'ciks_user_preferences';
+            const prev = JSON.parse((await AsyncStorage.getItem(KEY)) || '{}');
+            // Derive tag signals from current result (overwrite mode)
+            const keywordTags = Array.isArray(result?.keywords) ? result.keywords : [];
+            const newTags = [];
+            if (selectedStyle) newTags.push(selectedStyle);
+            keywordTags.forEach(t => { if (typeof t === 'string') newTags.push(t); });
+            const currentTags = newTags.map(t => String(t).toLowerCase());
+            const likedTags = isLiked ? currentTags : [];
+            const dislikedTags = isLiked ? [] : currentTags;
+            const merged = {
+                lastLiked: isLiked,
+                style: selectedStyle || null,
+                occasion: selectedOccasion || null,
+                likeCount: isLiked ? 1 : 0,
+                dislikeCount: isLiked ? 0 : 1,
+                likedTags,
+                dislikedTags,
+                updatedAt: Date.now(),
+            };
+            await AsyncStorage.setItem(KEY, JSON.stringify(merged));
+
             await submitFeedback({ 
                 image, 
                 result, 
@@ -39,8 +63,7 @@ const FeedbackScreen = ({ route, navigation }) => {
                 selectedStyle, 
                 selectedOccasion,
                 userPreferences: {
-                    style: selectedStyle,
-                    occasion: selectedOccasion
+                    ...merged
                 }
             });
             setDone(true);

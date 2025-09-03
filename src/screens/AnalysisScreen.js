@@ -5,12 +5,13 @@ import { analyzeImage } from '../services/api';
 
 const AnalysisScreen = ({ route, navigation }) => {
     const image = route?.params?.image;
+    const preferences = route?.params?.preferences || {};
 
     useEffect(() => {
         let isMounted = true;
         const run = async () => {
             try {
-                const result = await analyzeImage(image?.uri || image?.fileName || '');
+                const result = await analyzeImage(image?.uri || image?.fileName || '', preferences);
                 if (!isMounted) return;
                 navigation.replace('Result', { image, result });
             } catch (error) {

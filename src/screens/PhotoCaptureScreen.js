@@ -84,7 +84,15 @@ const PhotoCaptureScreen = ({ navigation }) => {
       // fallback to original image
     }
 
-    navigation.navigate('Analysis', { image: imageToSend });
+    // Load persisted preferences to personalize
+    let prefs = {};
+    try {
+      const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+      const raw = await AsyncStorage.getItem('ciks_user_preferences');
+      prefs = raw ? JSON.parse(raw) : {};
+    } catch (_) { prefs = {}; }
+
+    navigation.navigate('Analysis', { image: imageToSend, preferences: prefs });
   };
 
   // Gesture states for preview (pinch to zoom, pan)

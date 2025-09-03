@@ -2,14 +2,16 @@
 let MobileAds = null;
 let InterstitialAd = null;
 let AdEventType = null;
+
+// In Expo Go, avoid initializing RN Google Mobile Ads to prevent appId warnings/crashes
 try {
-    const RNMobileAds = require('react-native-google-mobile-ads');
-    MobileAds = RNMobileAds.default;
-    InterstitialAd = RNMobileAds.InterstitialAd;
-    AdEventType = RNMobileAds.AdEventType;
-} catch (_) {
-    MobileAds = null;
-}
+    const Constants = require('expo-constants').default;
+    if (Constants?.appOwnership === 'expo') {
+        MobileAds = null;
+        InterstitialAd = null;
+        AdEventType = null;
+    }
+} catch (_) {}
 
 // Real Ad Unit IDs per platform
 const INTERSTITIAL_AD_UNIT_ID_ANDROID = 'ca-app-pub-2891866243585939/1040633127';
@@ -33,6 +35,19 @@ class AdMobService {
     // Initialize AdMob (Production Ready)
     async initialize() {
         try {
+            // Skip in Expo Go
+            if (this._isExpoGo()) {
+                this.isInitialized = true;
+                console.log('AdMob skipped in Expo Go');
+                return;
+            }
+            // Lazy require to avoid warnings in dev
+            if (!MobileAds) {
+                const RNMobileAds = require('react-native-google-mobile-ads');
+                MobileAds = RNMobileAds.default;
+                InterstitialAd = RNMobileAds.InterstitialAd;
+                AdEventType = RNMobileAds.AdEventType;
+            }
             if (MobileAds) {
                 await MobileAds().initialize();
                 this.isInitialized = true;
@@ -51,6 +66,9 @@ class AdMobService {
     // Load Interstitial Ad (Production Ready)
     async loadInterstitial() {
         try {
+            if (!this.isInitialized) {
+                await this.initialize();
+            }
             if (MobileAds && InterstitialAd && AdEventType) {
                 if (!this._interstitial) {
                     this._interstitial = InterstitialAd.createForAdRequest(getInterstitialId(), {
@@ -176,6 +194,15 @@ class AdMobService {
 
     // Clean up event listeners (Mock)
     removeEventListeners() {}
+
+    _isExpoGo() {
+        try {
+            const Constants = require('expo-constants').default;
+            return Constants?.appOwnership === 'expo';
+        } catch (_) {
+            return false;
+        }
+    }
 }
 
 // Create singleton instance
