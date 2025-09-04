@@ -61,6 +61,15 @@
           "androidAppId": "ca-app-pub-2891866243585939~6932373617",
           "iosAppId": "ca-app-pub-2891866243585939~7530907900"
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+          "kotlinVersion": "1.9.0",          // önce bunu dene
+          "gradlePluginVersion": "8.2.2"     // 1.9.x ile uyumlu, çoğu SDK’da çalışır
+            }
+        }
       ]
     ]
     ,
