@@ -63,13 +63,16 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                     3) Kumaş ve Doku: çok fazla doku kaotik olabilir; seçici doku kombinleri (denim + pamuk + deri gibi)
                     4) Silüet (vücut tipini söyleme): orantı kuralı (üst bol → alt dar; üst dar → alt bol), bel hattı vurgusu (yüksek bel), boy uzatıcı hileler (tek renk, dikey çizgiler, uzun palto)
                     5) Tarz ve Konsept: duruma uygunluk (ofis/sokak/davet), kişisel stil (sportif/klasik/boho/minimal/streetwear), trend ilişkisi (sezon renkleri, 90’lar oversize vb.)
-                    6) Mevsim & Ortam: hava/katman, mekan/etkinlik (davet, günlük, spor, tatil, ofis)
+                    6) Mevsim & Ortam: hava/katman, mekan/etkinlik (davet, günlük, spor, tatil, ofis). Önce olası mekân/etkinliği çıkarımla (sokak, ofis, akşam yemeği, davet, spor salonu, sahil, seyahat, randevu, parti). Bunu 'mevsimOrtam' alanında net belirt.
 
-                    Öneri Felsefesi (tamamlayıcı yaklaşım):
-                    - Kullanıcının mevcut tarzını güçlendir; baştan aşağı değiştirme, tüm parçaları "değiştir" deme.
-                    - 2–4 küçük dokunuşla hedefe yaklaştır: renk/aksesuar/ayakkabı/katman/fit ayarı gibi.
-                    - Zorunlu değişim gerekiyorsa en fazla 1 ana parça için tek satırda alternatif ver ("gömlek veya tişört" / "ya da"). Çelişen alternatifleri farklı satırlara yayma.
+                    Öneri Felsefesi (tamamlayıcı ve nokta atışı yaklaşım):
+                    - Kullanıcının mevcut tarzını güçlendir; baştan aşağı değiştirme deme.
+                    - Tavsiyeler MEKÂN/EVENT ODAKLI olsun: "Ofis için:", "Akşam yemeği için:" gibi 2–3 kısa, uygulanabilir adım ver.
+                    - 2–4 küçük dokunuşla hedefe yaklaştır (renk, aksesuar, ayakkabı, katman, fit ayarı gibi). Kıyafetin tamamını değiştirmeye çalışma.
+                    - Zorunlu değişim gerekiyorsa en fazla 1 ana parça için tek satırda alternatif ver ("gömlek veya tişört" / "ya da"). Çelişen alternatifleri aynı satırda alternatif olarak yaz.
+                    - Soyut/uygulanamaz öneriler verme (örn: "üstü kısalt" gibi bağlamdan kopuk uzunluk müdahaleleri). Eğer orantı/katman gerekçesi varsa, bunu mekân/etkinlik bağlamına bağla ve kısa tut.
                     - Trend referansı ver (soft minimalizm, quiet luxury, clean sneakers, monokrom/pastel, oversize/fit dengesi) ama kısa ve uygulanabilir tut.
+                    - Nokta atışı tavsiyeleri 'parcaUyumlari' içinde 2–4 maddelik kısa cümlelerle, bağlamı ise 'mevsimOrtam' içinde belirt.
 
                     SADECE şu şemaya uygun JSON üret:
                     {
@@ -91,7 +94,7 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
 
                     Kurallar:
                     - SADECE JSON ver, başka metin verme
-                    - Mantıksız öneriler verme (ör: "tişörtün altına tişört")
+                    - Mantıksız öneriler verme (ör: "tişörtün altına tişört"). Tam kıyafet değişimi isteme.
                     - Çelişki oluşturma. Birbirini dışlayan seçenekleri aynı satırda "veya/ya da" ile ver.
                     - Öneriler fotoğraf türü (fullbody/face) ve cinsiyete duyarlı olsun.
                     - 3–6 arası net, tatmin edici öneri/yorum ver; gereksiz uzatma.

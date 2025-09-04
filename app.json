@@ -48,9 +48,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
+    "runtimeVersion": "1.0.0",
     "updates": {
       "url": "https://u.expo.dev/90313ec8-3805-4ed6-99ce-407c54eb2d9c"
     },
@@ -65,17 +63,19 @@
       [
         "expo-build-properties",
         {
-          "android": {
-          "kotlinVersion": "1.9.0",          // önce bunu dene
-          "gradlePluginVersion": "8.2.2"     // 1.9.x ile uyumlu, çoğu SDK’da çalışır
+        "android": {
+          "kotlinVersion": "1.9.24",
+          "gradleProperties": {
+            "googleMobileAdsVersion": "23.5.0",
+            "playServicesAdsVersion": "23.5.0"
             }
+          }
         }
       ]
-    ]
-    ,
+    ],
     "androidStatusBar": {
       "barStyle": "light-content",
-      "backgroundColor": "#1a1a2e"
+      "backgroundColor": "#FFFFFF"
     },
     "androidNavigationBar": {
       "barStyle": "light-content",
