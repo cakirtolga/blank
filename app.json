@@ -53,6 +53,7 @@
       "url": "https://u.expo.dev/90313ec8-3805-4ed6-99ce-407c54eb2d9c"
     },
     "plugins": [
+      "./plugins/with-ads-downgrade.js",
       [
         "react-native-google-mobile-ads",
         {
