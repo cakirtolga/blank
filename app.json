@@ -12,20 +12,13 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.tardasoft.ciks",
-      "config": {
-        "googleMobileAdsAppId": "ca-app-pub-2891866243585939~7530907900"
-      },
       "infoPlist": {
-        "GADApplicationIdentifier": "ca-app-pub-2891866243585939~7530907900",
         "NSUserTrackingUsageDescription": "Reklam deneyimini iyileştirmek için cihaz kimliği kullanılır."
       }
     },
     "android": {
       "softwareKeyboardLayoutMode": "pan",
       "package": "com.tardasoft.ciks",
-      "config": {
-        "googleMobileAdsAppId": "ca-app-pub-2891866243585939~6932373617"
-      },
       "splash": {
         "image": "./src/img/cikssplash.png",
         "resizeMode": "contain",
