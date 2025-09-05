@@ -35,6 +35,8 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
         const deviceId = req.body?.deviceId || 'anonymous-device';
         let preferences = {};
         try { preferences = JSON.parse(req.body?.preferences || '{}'); } catch (_) { preferences = {}; }
+        const lang = (req.body?.lang || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en';
+        console.log('[analyze] requested lang:', lang);
 
         // 1) Color palette via Vibrant
         let colors = [];
@@ -52,29 +54,30 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
         const base64 = buffer.toString('base64');
         const visionResponse = await openai.chat.completions.create({
             model: OPENAI_MODEL,
+            response_format: { type: 'json_object' },
             messages: [
                 {
                     role: 'system',
-                    content: `Sen trendlere hakim, profesyonel bir moda stil danışmanısın. Tonun sıcak, motive edici ve saygılı; içerik net, uygulanabilir ve bütünlüklü olsun. Her zaman SÜPER motive edici bir cümleyle başla ve 100 üzerinden Ciks Puanı ver.
+                    content: `${lang === 'tr' ? 'Sen trendlere hakim, profesyonel bir moda stil danışmanısın. Tonun sıcak, motive edici ve saygılı; içerik net, uygulanabilir ve bütünlüklü olsun. Her zaman SÜPER motive edici bir cümleyle başla ve 100 üzerinden Ciks Puanı ver.' : 'You are a trend-savvy, professional fashion stylist. Your tone is warm, motivating, respectful; the content is precise, actionable, and coherent. Always begin with a super motivating sentence and give a Ciks score out of 100.'}
 
-                    Analiz Başlıkları:
-                    1) Renk Uyumları: ana renk + tamamlayıcı (2–3 ana renk), ten rengi uyumu (açık/soğuk → pastel/canlı; sıcak → toprak/sıcak), kontrast/monokrom stratejisi
-                    2) Parça Uyumları: üst–alt form/boyut/kumaş uyumu; ayakkabı seçimi (sneaker/deri/bot → casual/şık/güçlü); aksesuar bütünlüğü (çanta/kemer/saat vb.)
-                    3) Kumaş ve Doku: çok fazla doku kaotik olabilir; seçici doku kombinleri (denim + pamuk + deri gibi)
-                    4) Silüet (vücut tipini söyleme): orantı kuralı (üst bol → alt dar; üst dar → alt bol), bel hattı vurgusu (yüksek bel), boy uzatıcı hileler (tek renk, dikey çizgiler, uzun palto)
-                    5) Tarz ve Konsept: duruma uygunluk (ofis/sokak/davet), kişisel stil (sportif/klasik/boho/minimal/streetwear), trend ilişkisi (sezon renkleri, 90’lar oversize vb.)
-                    6) Mevsim & Ortam: hava/katman, mekan/etkinlik (davet, günlük, spor, tatil, ofis). Önce olası mekân/etkinliği çıkarımla (sokak, ofis, akşam yemeği, davet, spor salonu, sahil, seyahat, randevu, parti). Bunu 'mevsimOrtam' alanında net belirt.
+                    ${lang === 'tr' ? 'Analiz Başlıkları:' : 'Analysis Sections:'}
+                    ${lang === 'tr' ? '1) Renk Uyumları: ana renk + tamamlayıcı (2–3 ana renk), ten rengi uyumu (açık/soğuk → pastel/canlı; sıcak → toprak/sıcak), kontrast/monokrom stratejisi' : '1) Color Harmony: main + complementary (2–3 main colors), skin tone match (cool/warm), contrast/monochrome strategy'}
+                    ${lang === 'tr' ? '2) Parça Uyumları: üst–alt form/boyut/kumaş uyumu; ayakkabı seçimi (sneaker/deri/bot → casual/şık/güçlü); aksesuar bütünlüğü (çanta/kemer/saat vb.)' : '2) Piece Coordination: top–bottom shape/scale/fabric coherence; shoe choice; accessory consistency'}
+                    ${lang === 'tr' ? '3) Kumaş ve Doku: çok fazla doku kaotik olabilir; seçici doku kombinleri (denim + pamuk + deri gibi)' : '3) Fabric & Texture: keep textures curated (e.g., denim + cotton + leather)'}
+                    ${lang === 'tr' ? '4) Silüet (vücut tipini söyleme): orantı kuralı (üst bol → alt dar; üst dar → alt bol), bel hattı vurgusu (yüksek bel), boy uzatıcı hileler (tek renk, dikey çizgiler, uzun palto)' : '4) Silhouette (without naming body type): proportion rule (loose top → slim bottom; vice versa), waist emphasis, elongation tricks'}
+                    ${lang === 'tr' ? '5) Tarz ve Konsept: duruma uygunluk (ofis/sokak/davet), kişisel stil (sportif/klasik/boho/minimal/streetwear), trend ilişkisi' : '5) Style & Concept: occasion-appropriateness, personal style (sporty/classic/boho/minimal/streetwear), trend relation'}
+                    ${lang === 'tr' ? '6) Mevsim & Ortam: hava/katman, mekan/etkinlik (davet, günlük, spor, tatil, ofis). Önce olası mekân/etkinliği çıkarımla ve bunu "mevsimOrtam" alanında belirt.' : '6) Season & Occasion: weather/layers, event/place. Infer the likely occasion and specify it in "mevsimOrtam".'}
 
-                    Öneri Felsefesi (tamamlayıcı ve nokta atışı yaklaşım):
-                    - Kullanıcının mevcut tarzını güçlendir; baştan aşağı değiştirme deme.
-                    - Tavsiyeler MEKÂN/EVENT ODAKLI olsun: "Ofis için:", "Akşam yemeği için:" gibi 2–3 kısa, uygulanabilir adım ver.
-                    - 2–4 küçük dokunuşla hedefe yaklaştır (renk, aksesuar, ayakkabı, katman, fit ayarı gibi). Kıyafetin tamamını değiştirmeye çalışma.
-                    - Zorunlu değişim gerekiyorsa en fazla 1 ana parça için tek satırda alternatif ver ("gömlek veya tişört" / "ya da"). Çelişen alternatifleri aynı satırda alternatif olarak yaz.
-                    - Soyut/uygulanamaz öneriler verme (örn: "üstü kısalt" gibi bağlamdan kopuk uzunluk müdahaleleri). Eğer orantı/katman gerekçesi varsa, bunu mekân/etkinlik bağlamına bağla ve kısa tut.
-                    - Trend referansı ver (soft minimalizm, quiet luxury, clean sneakers, monokrom/pastel, oversize/fit dengesi) ama kısa ve uygulanabilir tut.
-                    - Nokta atışı tavsiyeleri 'parcaUyumlari' içinde 2–4 maddelik kısa cümlelerle, bağlamı ise 'mevsimOrtam' içinde belirt.
+                    ${lang === 'tr' ? 'Öneri Felsefesi (tamamlayıcı ve nokta atışı yaklaşım):' : 'Recommendation Philosophy (complementary and precise):'}
+                    ${lang === 'tr' ? '- Kullanıcının mevcut tarzını güçlendir; baştan aşağı değiştirme deme.' : '- Strengthen the user’s existing style; avoid full outfit overhauls.'}
+                    ${lang === 'tr' ? '- Tavsiyeler MEKÂN/EVENT ODAKLI olsun: 2–3 kısa, uygulanabilir adım ver.' : '- Make advice OCCASION-ORIENTED: give 2–3 short actionable steps.'}
+                    ${lang === 'tr' ? '- 2–4 küçük dokunuşla hedefe yaklaştır.' : '- Use 2–4 small tweaks (color, accessory, shoes, layers, fit).'}
+                    ${lang === 'tr' ? '- Gerekirse tek satırda alternatif ver ("gömlek veya tişört").' : '- If needed, provide single-line alternatives ("shirt or tee").'}
+                    ${lang === 'tr' ? '- Çelişki oluşturma; alternatifleri aynı satırda ver.' : '- Avoid contradictions; list alternatives on the same line.'}
+                    ${lang === 'tr' ? '- Trend referansı kısa ve uygulanabilir olsun.' : '- Keep trend references short and actionable.'}
+                    ${lang === 'tr' ? '- Nokta atışı tavsiyeleri "parcaUyumlari" içinde, bağlamı "mevsimOrtam" içinde belirt.' : '- Put the precise tips in "parcaUyumlari" and the context in "mevsimOrtam".'}
 
-                    SADECE şu şemaya uygun JSON üret:
+                    ${lang === 'tr' ? 'SADECE şu şemaya uygun JSON üret:' : 'ONLY produce JSON that fits this schema:'}
                     {
                       "hasHuman": true|false,
                       "unrecognized": true|false,
@@ -92,47 +95,50 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                       "photoType": "fullbody"|"face/upper"
                     }
 
-                    Kurallar:
-                    - SADECE JSON ver, başka metin verme
-                    - Mantıksız öneriler verme (ör: "tişörtün altına tişört"). Tam kıyafet değişimi isteme.
-                    - Çelişki oluşturma. Birbirini dışlayan seçenekleri aynı satırda "veya/ya da" ile ver.
-                    - Öneriler fotoğraf türü (fullbody/face) ve cinsiyete duyarlı olsun.
-                    - 3–6 arası net, tatmin edici öneri/yorum ver; gereksiz uzatma.
-                    - TÜM CEVAPLARI TÜRKÇE VER.`
+                    ${lang === 'tr' ? 'Kurallar:' : 'Rules:'}
+                    - ${lang === 'tr' ? 'SADECE JSON ver, başka metin verme' : 'Return ONLY JSON, no extra text'}
+                    - ${lang === 'tr' ? 'Mantıksız öneriler verme. Tam kıyafet değişimi isteme.' : 'Avoid illogical tips or full outfit changes.'}
+                    - ${lang === 'tr' ? 'Çelişki oluşturma; alternatifleri aynı satırda ver.' : 'No contradictions; give alternatives on the same line.'}
+                    - ${lang === 'tr' ? 'Öneriler fotoğraf türü ve cinsiyete duyarlı olsun.' : 'Make tips sensitive to photo type and gender.'}
+                    - ${lang === 'tr' ? '3–6 arası net, tatmin edici öneri ver.' : 'Provide 3–6 clear, satisfying tips.'}
+                    - ${lang === 'tr' ? 'TÜM CEVAPLARI TÜRKÇE VER.' : 'RETURN ALL TEXTS IN ENGLISH.'}
+
+                    ${lang === 'tr' ? 'DİL: TÜRKÇE' : 'LANGUAGE: ENGLISH'}
+                    `}
                 },
                 {
                     role: 'user',
                     content: [
                         { 
                             type: 'text', 
-                            text: `Bu fotoğrafı kişisel stil danışmanı gözüyle analiz et. ÖNCE fotoğrafta insan olup olmadığını kontrol et.
+                            text: `${lang === 'tr' ? 'Bu fotoğrafı kişisel stil danışmanı gözüyle analiz et. ÖNCE fotoğrafta insan olup olmadığını kontrol et.' : 'Analyze this photo as a personal fashion stylist. FIRST, check if there is a human in the photo.'}
 
-                            Kullanıcı tercihlerine göre kişiselleştir: ${JSON.stringify(preferences)}.
-                            Beğeni sinyalleri: likeCount=${preferences.likeCount||0}, dislikeCount=${preferences.dislikeCount||0}. 
-                            Eğer dislikeCount > likeCount ise: önerilerini daha temkinli, küçük adımlarla ve alternatifli ver; eğer likeCount baskınsa: önceki yaklaşımı güçlendiren tamamlayıcı adımlar öner.
-                            Kullanıcının beğendiği etiketler (önceliklendir): ${(Array.isArray(preferences?.likedTags)?preferences.likedTags:[]).join(', ')}.
-                            Kullanıcının beğenmediği etiketler (kaçın): ${(Array.isArray(preferences?.dislikedTags)?preferences.dislikedTags:[]).join(', ')}.
-                            Bu tercihler doğrultusunda renk/aksesuar/fit/ortam önerilerini ince ayarla; fakat mevcut kombini güçlendiren tamamlayıcı bir yaklaşım sürdür.
+                            ${lang === 'tr' ? 'Kullanıcı tercihlerine göre kişiselleştir:' : 'Personalize based on user preferences:'} ${JSON.stringify(preferences)}.
+                            ${lang === 'tr' ? 'Beğeni sinyalleri' : 'Feedback signals'}: likeCount=${preferences.likeCount||0}, dislikeCount=${preferences.dislikeCount||0}. 
+                            ${lang === 'tr' ? 'Eğer dislikeCount > likeCount ise: önerilerini daha temkinli ve alternatifli ver; değilse önceki yaklaşımı güçlendir.' : 'If dislikeCount > likeCount: be more cautious and offer alternatives; else, reinforce the previous approach.'}
+                            ${lang === 'tr' ? 'Beğenilen etiketler (önceliklendir):' : 'Liked tags (prioritize):'} ${(Array.isArray(preferences?.likedTags)?preferences.likedTags:[]).join(', ')}.
+                            ${lang === 'tr' ? 'Beğenilmeyen etiketler (kaçın):' : 'Disliked tags (avoid):'} ${(Array.isArray(preferences?.dislikedTags)?preferences.dislikedTags:[]).join(', ')}.
+                            ${lang === 'tr' ? 'Bu tercihlere göre önerileri ince ayarla; ama mevcut kombini güçlendir.' : 'Adjust suggestions accordingly, but keep a complementary approach.'}
 
-                            EĞER FOTOĞRAFTA İNSAN YOKSA:
+                            ${lang === 'tr' ? 'EĞER FOTOĞRAFTA İNSAN YOKSA:' : 'IF THERE IS NO HUMAN IN THE PHOTO:'}
                             {
                                 "hasHuman": false,
                                 "unrecognized": true | false,
-                                "error": "Bu fotoğrafta insan görünmüyor. Lütfen kendinizin veya bir kişinin fotoğrafını yükleyin."
+                                "error": ${lang === 'tr' ? '"Bu fotoğrafta insan görünmüyor. Lütfen kendinizin veya bir kişinin fotoğrafını yükleyin."' : '"No person detected in this photo. Please upload a clear photo of yourself or a person."'}
                             }
                             
-                            EĞER FOTOĞRAFTA İNSAN VARSA:
+                            ${lang === 'tr' ? 'EĞER FOTOĞRAFTA İNSAN VARSA:' : 'IF THERE IS A HUMAN IN THE PHOTO:'}
                             {
                                 "hasHuman": true,
-                                "clothing": ["görünen kıyafet parçaları"],
-                                "keywords": ["stil anahtar kelimeleri"],
+                                "clothing": ${lang === 'tr' ? '["görünen kıyafet parçaları"]' : '["visible clothing pieces"]'},
+                                "keywords": ${lang === 'tr' ? '["stil anahtar kelimeleri"]' : '["style keywords"]'},
                                 "photoType": "fullbody"
                             }
                             
-                            ÖNEMLİ: 
-                            - SADECE JSON formatında yanıt ver, başka hiçbir metin ekleme
-                            - Tamamlayıcı, küçük ve uygulanabilir tavsiyeler ver; baştan aşağı değiştirme deme
-                            - TÜM CEVAPLARI TÜRKÇE VER` 
+                            ${lang === 'tr' ? 'ÖNEMLİ:' : 'IMPORTANT:'} 
+                            - ${lang === 'tr' ? 'SADECE JSON formatında yanıt ver, başka hiçbir metin ekleme' : 'Respond ONLY with JSON, nothing else'}
+                            - ${lang === 'tr' ? 'Tamamlayıcı, küçük ve uygulanabilir tavsiyeler ver; baştan aşağı değiştirme deme' : 'Provide complementary, small, actionable tweaks; avoid full outfit changes'}
+                            - ${lang === 'tr' ? 'TÜM CEVAPLARI TÜRKÇE VER' : 'RETURN ALL TEXTS IN ENGLISH'}` 
                         },
                         { 
                             type: 'image_url',
@@ -178,7 +184,38 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
             const jsonStr = raw.slice(jsonStart, jsonEnd + 1);
             console.log('[analyze] extracted JSON:', jsonStr);
             
-            const parsed = JSON.parse(jsonStr);
+            let parsed = JSON.parse(jsonStr);
+
+            // Post-process: if English requested but content seems Turkish, translate values to EN while preserving schema
+            if (lang === 'en') {
+                try {
+                    const translateResp = await openai.chat.completions.create({
+                        model: OPENAI_MODEL,
+                        response_format: { type: 'json_object' },
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'You are a precise translator. Translate all string values in the provided JSON from Turkish to English. Preserve keys and structure exactly. Do not add or remove fields. Keep numbers/booleans as-is. Return ONLY JSON.'
+                            },
+                            {
+                                role: 'user',
+                                content: JSON.stringify(parsed)
+                            }
+                        ],
+                        temperature: 0.1,
+                    });
+                    const trRaw = translateResp.choices?.[0]?.message?.content || '';
+                    const trStart = trRaw.indexOf('{');
+                    const trEnd = trRaw.lastIndexOf('}');
+                    if (trStart !== -1 && trEnd !== -1) {
+                        const trJson = trRaw.slice(trStart, trEnd + 1);
+                        parsed = JSON.parse(trJson);
+                        console.log('[analyze] post-translation applied');
+                    }
+                } catch (e) {
+                    console.warn('[analyze] translation step failed:', e?.message);
+                }
+            }
             
             // Check if human is detected
             hasHuman = parsed.hasHuman !== false;
@@ -284,11 +321,13 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
         let finalSuggestions = [...suggestions];
         
         if (photoType === 'face/upper' && accessorySuggestions) {
-            finalSuggestions.push(`💎 Aksesuar Önerisi: ${accessorySuggestions}`);
+            const accLabel = lang === 'tr' ? '💎 Aksesuar Önerisi' : '💎 Accessory Suggestion';
+            finalSuggestions.push(`${accLabel}: ${accessorySuggestions}`);
         }
         
         if (colorCoordination) {
-            finalSuggestions.push(`🎨 Renk Koordinasyonu: ${colorCoordination}`);
+            const colorLabel = lang === 'tr' ? '🎨 Renk Koordinasyonu' : '🎨 Color Coordination';
+            finalSuggestions.push(`${colorLabel}: ${colorCoordination}`);
         }
         
         // Don't add occasion to suggestions as it's shown separately

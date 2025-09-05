@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, Dimensions, ScrollView, Share, Alert, Modal, Platform, NativeModules } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { t } from '../services/i18n';
 import adMobService from '../services/admob';
 
 const { width, height } = Dimensions.get('window');
@@ -72,12 +73,12 @@ const ResultScreen = ({ route, navigation }) => {
     }
 
     const score = result?.styleScore || 0;
-    const shareMessage = `Cikkks (${score})!`;
+    const shareMessage = t('result.badge', score);
 
     const handleShare = async () => {
         try {
             if (!(ViewShot && shareRef.current)) {
-                Alert.alert('Paylaşım için hazırlık', 'Paylaşım görseli oluşturulamadı. Lütfen uygulamayı yeniden başlatın.');
+                Alert.alert(t('result.sharePreparingTitle'), t('result.sharePreparingMsg'));
                 return;
             }
 
@@ -89,7 +90,7 @@ const ResultScreen = ({ route, navigation }) => {
                 console.log('ViewShot capture error:', e);
             }
             if (!shareImageUri) {
-                Alert.alert('Hata', 'Paylaşım görseli oluşturulamadı');
+                Alert.alert(t('result.shareErrorTitle'), t('result.shareErrorMsg'));
                 return;
             }
 
@@ -100,40 +101,52 @@ const ResultScreen = ({ route, navigation }) => {
             if (ExpoSharing && (await ExpoSharing.isAvailableAsync?.())) {
                 await ExpoSharing.shareAsync(normalizedUri, {
                     mimeType: 'image/jpeg',
-                    dialogTitle: 'Ciks Skorunu Paylaş',
+                    dialogTitle: t('result.shareDialogTitle'),
                 });
                 return;
             }
 
             // 2) Final fallback to React Native Share API
             const sharePayload = Platform.OS === 'android'
-                ? { url: normalizedUri, title: 'Ciks Skorunu Paylaş' }
-                : { message: shareMessage, url: normalizedUri, title: 'Ciks Skorunu Paylaş' };
+                ? { url: normalizedUri, title: t('result.shareDialogTitle') }
+                : { message: shareMessage, url: normalizedUri, title: t('result.shareDialogTitle') };
 
             await Share.share(sharePayload, {
-                dialogTitle: 'Ciks Skorunu Paylaş',
-                subject: 'Ciks Skorunu Paylaş'
+                dialogTitle: t('result.shareDialogTitle'),
+                subject: t('result.shareDialogSubject')
             });
         } catch (error) {
             console.log('Share error:', error);
-            Alert.alert('Hata', 'Paylaşım sırasında bir hata oluştu');
+            Alert.alert(t('result.shareErrorTitle'), t('result.shareFailed'));
         }
     };
 
     const handleRetry = async () => {
         try {
-            // Mock reklam modal'ını göster
+            // Try to load and show real interstitial (production builds)
+            let shown = false;
+            try {
+                shown = await adMobService.loadAndShowInterstitial();
+            } catch (e) {
+                shown = false;
+            }
+
+            if (shown) {
+                // Give the interstitial time to display before navigating
+                setTimeout(() => {
+                    navigation.navigate('PhotoCapture');
+                }, 3000);
+                return;
+            }
+
+            // Fallback: show mock ad modal
             setShowAdModal(true);
-            
-            // 3 saniye sonra modal'ı kapat ve navigasyon yap
             setTimeout(() => {
                 setShowAdModal(false);
                 navigation.navigate('PhotoCapture');
             }, 3000);
-            
         } catch (error) {
             console.log('AdMob error:', error);
-            // Hata durumunda direkt navigasyon
             navigation.navigate('PhotoCapture');
         }
     };
@@ -152,7 +165,7 @@ const ResultScreen = ({ route, navigation }) => {
             <View style={styles.header}>
                 {typeof result?.styleScore === 'number' && (
                     <View style={styles.scoreRowUnderLogo}>
-                        <Text style={styles.headerScore}>Ciks Skoru: {result.styleScore}/100</Text>
+                        <Text style={styles.headerScore}>{t('result.scoreLabel')}: {result.styleScore}/100</Text>
                         <TouchableOpacity style={styles.shareButtonStrong} onPress={handleShare}>
                             <Text style={styles.shareIconStrong}>↗</Text>
                         </TouchableOpacity>
@@ -207,57 +220,64 @@ const ResultScreen = ({ route, navigation }) => {
                     {error && !result ? (
                         <View style={styles.errorCard}>
                             <Text style={styles.errorIcon}>💎</Text>
-                            <Text style={styles.errorTitle}>İnsan Tespit Edilemedi</Text>
+                            <Text style={styles.errorTitle}>{t('result.humanMissingTitle')}</Text>
                             <Text style={styles.errorMessage}>{error}</Text>
                             <Text style={styles.errorHint}>
-                                Lütfen kendinizin veya bir kişinin net bir fotoğrafını yükleyin.
+                                {t('result.humanMissingHint')}
                             </Text>
                         </View>
                     ) : (
                         (() => {
                             const suggestions = Array.isArray(result?.suggestions) ? result.suggestions : [];
-                            const renk = suggestions.find(s => typeof s === 'string' && s.startsWith('🎨 Renk Koordinasyonu:'));
-                            const aksesuar = suggestions.find(s => typeof s === 'string' && (s.startsWith('💎 Aksesuar') || s.startsWith('💎 Aksesuar Önerisi:')));
-                            const ayakkabi = suggestions.find(s => typeof s === 'string' && s.startsWith('👟 Ayakkabı:'));
-                            const consumed = new Set([renk, aksesuar, ayakkabi].filter(Boolean));
+                            const renkTr = suggestions.find(s => typeof s === 'string' && s.startsWith('🎨 Renk Koordinasyonu:'));
+                            const renkEn = suggestions.find(s => typeof s === 'string' && s.startsWith('🎨 Color Coordination:'));
+                            const aksesuar = suggestions.find(s => typeof s === 'string' && (s.startsWith('💎 Aksesuar') || s.startsWith('💎 Aksesuar Önerisi:') || s.startsWith('💎 Accessory')));
+                            const ayakkabi = suggestions.find(s => typeof s === 'string' && (s.startsWith('👟 Ayakkabı:') || s.startsWith('👟 Shoes:')));
+
+                            const renkFromSections = result?.sections?.renkUyumlari;
+                            const renkText = typeof renkFromSections === 'string' && renkFromSections.trim().length
+                                ? renkFromSections.trim()
+                                : (renkTr ? renkTr.replace('🎨 Renk Koordinasyonu: ', '') : (renkEn ? renkEn.replace('🎨 Color Coordination: ', '') : ''));
+
+                            const consumed = new Set([renkTr, renkEn, aksesuar, ayakkabi].filter(Boolean));
                             const other = suggestions.filter(s => !consumed.has(s));
 
                             return (
                                 <View style={styles.card}>
-                                    <Text style={[styles.sectionTitle, styles.mt16]}>💎 Kombin Analizi</Text>
+                                    <Text style={[styles.sectionTitle, styles.mt16]}>{t('result.sections.kombin')}</Text>
                                     <Text style={styles.valueText}>{result?.style || '-'}</Text>
 
-                                    {renk ? (
+                                    {renkText ? (
                                         <>
-                                            <Text style={[styles.sectionTitle, styles.mt16]}>🎨 Renk Uyumu</Text>
-                                            <Text style={styles.valueText}>{renk.replace('🎨 Renk Koordinasyonu: ', '')}</Text>
+                                            <Text style={[styles.sectionTitle, styles.mt16]}>{t('result.sections.renk')}</Text>
+                                            <Text style={styles.valueText}>{renkText}</Text>
                                         </>
                                     ) : null}
 
                                     {aksesuar ? (
                                         <>
-                                            <Text style={[styles.sectionTitle, styles.mt16]}>👜 Çanta & Aksesuar</Text>
+                                            <Text style={[styles.sectionTitle, styles.mt16]}>{t('result.sections.aksesuar')}</Text>
                                             <Text style={styles.valueText}>{aksesuar.replace('💎 Aksesuar Önerisi: ', '').replace('💎 Aksesuar: ', '')}</Text>
                                         </>
                                     ) : null}
 
                                     {ayakkabi ? (
                                         <>
-                                            <Text style={[styles.sectionTitle, styles.mt16]}>👟 Ayakkabı</Text>
-                                            <Text style={styles.valueText}>{ayakkabi.replace('👟 Ayakkabı: ', '')}</Text>
+                                            <Text style={[styles.sectionTitle, styles.mt16]}>{t('result.sections.ayakkabi')}</Text>
+                                            <Text style={styles.valueText}>{ayakkabi.replace('👟 Ayakkabı: ', '').replace('👟 Shoes: ', '')}</Text>
                                         </>
                                     ) : null}
 
                                     {result?.occasion ? (
                                         <>
-                                            <Text style={[styles.sectionTitle, styles.mt16]}>🎯 Ortam & Etkinlik</Text>
+                                            <Text style={[styles.sectionTitle, styles.mt16]}>{t('result.sections.ortam')}</Text>
                                             <Text style={styles.valueText}>{result.occasion}</Text>
                                         </>
                                     ) : null}
 
                                     {other?.length ? (
                                         <>
-                                            <Text style={[styles.sectionTitle, styles.mt16]}>💎 Öneriler</Text>
+                                            <Text style={[styles.sectionTitle, styles.mt16]}>{t('result.sections.oneriler')}</Text>
                                             {other.map((s, idx) => (
                                                 <Text key={`sugg-${idx}`} style={styles.suggestionText}>• {s}</Text>
                                             ))}
@@ -272,11 +292,11 @@ const ResultScreen = ({ route, navigation }) => {
 
             <View style={styles.footer}>
                 <TouchableOpacity style={styles.secondaryBtn} onPress={handleRetry}>
-                    <Text style={styles.secondaryText}>Tekrar Dene</Text>
+                    <Text style={styles.secondaryText}>{t('result.retry')}</Text>
                 </TouchableOpacity>
                                     <TouchableOpacity style={styles.primaryBtn} onPress={() => navigation.navigate('Feedback', { image, result })}>
                         <LinearGradient colors={["#FFD700", "#FFA500", "#FF6B6B"]} style={styles.primaryGradient}>
-                            <Text style={styles.primaryText}>Devam</Text>
+                            <Text style={styles.primaryText}>{t('result.continue')}</Text>
                         </LinearGradient>
                                         </TouchableOpacity>
                 </View>
@@ -291,19 +311,19 @@ const ResultScreen = ({ route, navigation }) => {
                     <View style={styles.adModalOverlay}>
                         <View style={styles.adModalContent}>
                             <View style={styles.adHeader}>
-                                <Text style={styles.adCloseText}>Kapat</Text>
+                                <Text style={styles.adCloseText}>{t('result.close')}</Text>
                             </View>
                             
                             <View style={styles.adBody}>
                                 <Text style={styles.adIcon}>🎯</Text>
-                                <Text style={styles.adTitle}>AdMob Reklamı</Text>
+                                <Text style={styles.adTitle}>{t('result.adTitle')}</Text>
                                 <Text style={styles.adDescription}>
                                     Production AdMob ID{'\n'}
                                     Gerçek reklam geliri üretiliyor
                                 </Text>
                                 
                                 <View style={styles.adRevenueBadge}>
-                                    <Text style={styles.adRevenueText}>💰 Reklam Geliri</Text>
+                                    <Text style={styles.adRevenueText}>{t('result.adRevenue')}</Text>
                                 </View>
                                 
                                 <View style={styles.adProgressBar}>

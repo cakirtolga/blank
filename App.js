@@ -7,6 +7,9 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
 import adMobService from './src/services/admob';
+import { getCurrentLanguage } from './src/services/i18n';
+import { setLanguage } from './src/services/i18n';
+setLanguage('en'); // test için
 
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import PhotoCaptureScreen from './src/screens/PhotoCaptureScreen';
@@ -32,9 +35,11 @@ const App = () => {
         };
         setFullScreen();
 
-        // AdMob'u initialize et
+        // AdMob'u initialize et (iOS'ta açılış çakılmalarını önlemek için etkileşim sonrasına ertele)
         const initializeAdMob = async () => {
             try {
+                const { InteractionManager } = require('react-native');
+                await new Promise(resolve => InteractionManager.runAfterInteractions(resolve));
                 await adMobService.initialize();
                 adMobService.setupEventListeners();
             } catch (error) {

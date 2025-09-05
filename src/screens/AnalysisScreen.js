@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { analyzeImage } from '../services/api';
+import { t } from '../services/i18n';
 
 const AnalysisScreen = ({ route, navigation }) => {
     const image = route?.params?.image;
@@ -72,7 +73,7 @@ const AnalysisScreen = ({ route, navigation }) => {
                         resizeMode="contain"
                     />
                 </Animated.View>
-                <Text style={styles.text}>Stil değerlendiriliyor...</Text>
+                <Text style={styles.text}>{t('analysis.analyzing')}</Text>
             </View>
         </LinearGradient>
     );

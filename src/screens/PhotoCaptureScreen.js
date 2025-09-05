@@ -12,6 +12,7 @@ import {
 import { PanGestureHandler, PinchGestureHandler, State } from 'react-native-gesture-handler';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
+import { t } from '../services/i18n';
 
 const { width, height } = Dimensions.get('window');
 
@@ -31,7 +32,7 @@ const PhotoCaptureScreen = ({ navigation }) => {
   const openCamera = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('İzin Gerekli', 'Kamera izni verilmedi');
+      Alert.alert(t('photo.permTitle'), t('photo.permCamera'));
       return;
     }
     const result = await ImagePicker.launchCameraAsync({
@@ -50,7 +51,7 @@ const PhotoCaptureScreen = ({ navigation }) => {
   const openGallery = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('İzin Gerekli', 'Galeri izni verilmedi');
+      Alert.alert(t('photo.permTitle'), t('photo.permGallery'));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -68,7 +69,7 @@ const PhotoCaptureScreen = ({ navigation }) => {
 
   const analyzePhoto = async () => {
     if (!selectedImage) {
-      Alert.alert('Uyarı', 'Lütfen önce bir fotoğraf seçin');
+      Alert.alert('Uyarı', t('photo.alertNeedPhoto'));
       return;
     }
 
@@ -246,8 +247,8 @@ const PhotoCaptureScreen = ({ navigation }) => {
             resizeMode="contain"
           />
         </View>
-        <Text style={styles.title}>Fotoğrafını Seç</Text>
-        <Text style={styles.subtitle}>Kameradan çek veya galeriden yükle</Text>
+        <Text style={styles.title}>{t('photo.title')}</Text>
+        <Text style={styles.subtitle}>{t('photo.subtitle')}</Text>
       </View>
 
       {/* Image Preview Section */}
@@ -299,14 +300,14 @@ const PhotoCaptureScreen = ({ navigation }) => {
               </Animated.View>
             </PanGestureHandler>
             <View pointerEvents="none" style={styles.imageOverlay}>
-              <Text style={styles.imageStatusText}>✓ İki parmakla yakınlaştır/uzaklaştır.</Text>
+              <Text style={styles.imageStatusText}>{t('photo.hintZoom')}</Text>
             </View>
           </View>
         ) : (
           <View style={styles.placeholderContainer}>
             <Text style={styles.placeholderIcon}>📷</Text>
             <Text style={styles.placeholderText}>
-              Fotoğraf seçmek için aşağıdaki butonları kullan
+              {t('photo.placeholder')}
             </Text>
           </View>
         )}
@@ -317,12 +318,12 @@ const PhotoCaptureScreen = ({ navigation }) => {
         <View style={styles.buttonRow}>
           <TouchableOpacity style={styles.cameraButton} onPress={openCamera}>
             <Text style={styles.buttonIcon}>📸</Text>
-            <Text style={styles.buttonText}>Kamera</Text>
+            <Text style={styles.buttonText}>{t('photo.camera')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.galleryButton} onPress={openGallery}>
             <Text style={styles.buttonIcon}>🖼️</Text>
-            <Text style={styles.buttonText}>Galeri</Text>
+            <Text style={styles.buttonText}>{t('photo.gallery')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -336,7 +337,7 @@ const PhotoCaptureScreen = ({ navigation }) => {
               colors={['#FFD700', '#FFA500', '#FF6B6B']}
               style={styles.analyzeButtonGradient}
             >
-              <Text style={styles.analyzeButtonText}>✨ Olmuş mu?</Text>
+              <Text style={styles.analyzeButtonText}>{t('photo.analyze')}</Text>
             </LinearGradient>
           </TouchableOpacity>
         )}

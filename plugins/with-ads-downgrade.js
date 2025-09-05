@@ -1,5 +1,5 @@
 // plugins/with-ads-downgrade.js
-const { withAppBuildGradle } = require('@expo/config-plugins');
+const { withAppBuildGradle } = require('expo/config-plugins');
 
 module.exports = function withAdsDowngrade(config) {
   return withAppBuildGradle(config, (c) => {

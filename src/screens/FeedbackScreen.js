@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { submitFeedback } from '../services/api';
+import { t } from '../services/i18n';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const FeedbackScreen = ({ route, navigation }) => {
@@ -12,21 +13,21 @@ const FeedbackScreen = ({ route, navigation }) => {
     const [selectedOccasion, setSelectedOccasion] = useState(null);
 
     const styleOptions = [
-        { id: 'casual', label: 'Casual', emoji: '👕' },
-        { id: 'formal', label: 'Resmi', emoji: '👔' },
-        { id: 'street', label: 'Street', emoji: '👟' },
-        { id: 'elegant', label: 'Şık', emoji: '💎' },
-        { id: 'bohemian', label: 'Bohem', emoji: '🌸' },
-        { id: 'minimalist', label: 'Minimalist', emoji: '⚪' }
+        { id: 'casual', label: t('feedback.styles.casual'), emoji: '👕' },
+        { id: 'formal', label: t('feedback.styles.formal'), emoji: '👔' },
+        { id: 'street', label: t('feedback.styles.street'), emoji: '👟' },
+        { id: 'elegant', label: t('feedback.styles.elegant'), emoji: '💎' },
+        { id: 'bohemian', label: t('feedback.styles.bohemian'), emoji: '🌸' },
+        { id: 'minimalist', label: t('feedback.styles.minimalist'), emoji: '⚪' }
     ];
 
     const occasionOptions = [
-        { id: 'daily', label: 'Günlük', emoji: '☀️' },
-        { id: 'work', label: 'İş', emoji: '💼' },
-        { id: 'party', label: 'Parti', emoji: '🎉' },
-        { id: 'date', label: 'Randevu', emoji: '💕' },
-        { id: 'sport', label: 'Spor', emoji: '🏃' },
-        { id: 'travel', label: 'Seyahat', emoji: '✈️' }
+        { id: 'daily', label: t('feedback.occasions.daily'), emoji: '☀️' },
+        { id: 'work', label: t('feedback.occasions.work'), emoji: '💼' },
+        { id: 'party', label: t('feedback.occasions.party'), emoji: '🎉' },
+        { id: 'date', label: t('feedback.occasions.date'), emoji: '💕' },
+        { id: 'sport', label: t('feedback.occasions.sport'), emoji: '🏃' },
+        { id: 'travel', label: t('feedback.occasions.travel'), emoji: '✈️' }
     ];
 
     const handleFeedback = async (isLiked) => {
@@ -86,11 +87,11 @@ const FeedbackScreen = ({ route, navigation }) => {
                 />
             </View>
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-                <Text style={styles.title}>Kişisel Tarz Keşfi</Text>
-                <Text style={styles.subtitle}>Tarza dair tercihlerinizi öğrenelim</Text>
+                <Text style={styles.title}>{t('feedback.title')}</Text>
+                <Text style={styles.subtitle}>{t('feedback.subtitle')}</Text>
 
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>💎 Hangi tarzı tercih edersiniz?</Text>
+                    <Text style={styles.sectionTitle}>{t('feedback.styleQuestion')}</Text>
                     <View style={styles.optionsGrid}>
                         {styleOptions.map((option) => (
                             <TouchableOpacity
@@ -112,7 +113,7 @@ const FeedbackScreen = ({ route, navigation }) => {
                 </View>
 
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>🎯 Hangi ortamlar için giyinirsiniz?</Text>
+                    <Text style={styles.sectionTitle}>{t('feedback.occasionQuestion')}</Text>
                     <View style={styles.optionsGrid}>
                         {occasionOptions.map((option) => (
                             <TouchableOpacity
@@ -134,21 +135,21 @@ const FeedbackScreen = ({ route, navigation }) => {
                 </View>
 
                 <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>📝 Analiz sonuçlarını beğendiniz mi?</Text>
+                    <Text style={styles.sectionTitle}>{t('feedback.likeQuestion')}</Text>
                     <View style={styles.row}>
                         <TouchableOpacity 
                             style={[styles.thumbBtn, { marginRight: 12 }]} 
                             onPress={() => handleFeedback(true)} 
                             disabled={submitting}
                         >
-                            <Text style={styles.thumbText}>👍 Beğendim</Text>
+                            <Text style={styles.thumbText}>{t('feedback.likeYes')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity 
                             style={styles.thumbBtn} 
                             onPress={() => handleFeedback(false)} 
                             disabled={submitting}
                         >
-                            <Text style={styles.thumbText}>👎 Beğenmedim</Text>
+                            <Text style={styles.thumbText}>{t('feedback.likeNo')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -156,11 +157,11 @@ const FeedbackScreen = ({ route, navigation }) => {
                 {done ? (
                     <View style={styles.successSection}>
                         <Text style={styles.successIcon}>✨</Text>
-                        <Text style={styles.successTitle}>Tarza Dair Tercihleriniz Kaydedildi!</Text>
+                        <Text style={styles.successTitle}>{t('feedback.savedTitle')}</Text>
                         <Text style={styles.successText}>
-                            Gelecekteki analizlerinizde bu tercihlerinizi dikkate alacağız.
+                            {t('feedback.savedBody')}
                         </Text>
-                        <Text style={styles.info}>Ana sayfaya dönülüyor...</Text>
+                        <Text style={styles.info}>{t('feedback.returningHome')}</Text>
                     </View>
                 ) : null}
             </ScrollView>

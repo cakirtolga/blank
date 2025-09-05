@@ -2,18 +2,34 @@
   "expo": {
     "name": "Ciks",
     "slug": "ciks",
-    "version": "1.0.0",
-    "sdkVersion": "51.0.0",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./src/img/ciks512x512.png",
+    "description": "Moda Analiz Uygulaması - AI ile tarz analizi",
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.tardasoft.ciks",
+      "buildNumber": "3",
+      "icon": "./src/img/ciks512x512.png",
+      "splash": {
+        "image": "./src/img/cikssplash.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#FFFFFF"
+      },
       "infoPlist": {
-        "NSUserTrackingUsageDescription": "Reklam deneyimini iyileştirmek için cihaz kimliği kullanılır."
+        "NSUserTrackingUsageDescription": "Reklam deneyimini iyileştirmek için cihaz kimliği kullanılır.",
+        "NSCameraUsageDescription": "Analiz için kameraya erişim gerekir.",
+        "NSPhotoLibraryUsageDescription": "Görselleri seçmek için fotoğraf arşivine erişim gerekir.",
+        "NSPhotoLibraryAddUsageDescription": "Analiz görsellerini kaydetmek için izin gerekir.",
+        "GADApplicationIdentifier": "ca-app-pub-2891866243585939~7530907900",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -25,7 +41,7 @@
         "backgroundColor": "#FFFFFF"
       },
       "adaptiveIcon": {
-        "foregroundImage": "./src/img/ciks512x512.png",
+        "foregroundImage": "./src/img/432x432.png",
         "backgroundColor": "#FFFFFF"
       }
     },
@@ -41,7 +57,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
-    "runtimeVersion": "1.0.0",
+    "runtimeVersion": "1.0.3",
     "updates": {
       "url": "https://u.expo.dev/90313ec8-3805-4ed6-99ce-407c54eb2d9c"
     },
@@ -57,15 +73,22 @@
       [
         "expo-build-properties",
         {
-        "android": {
-          "kotlinVersion": "1.9.24",
-          "gradleProperties": {
-            "googleMobileAdsVersion": "23.5.0",
-            "playServicesAdsVersion": "23.5.0"
+          "android": {
+            "kotlinVersion": "2.0.21",
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35,
+            "gradleProperties": {
+              "googleMobileAdsVersion": "23.5.0",
+              "playServicesAdsVersion": "23.5.0",
+              "android.useAndroidX": "true",
+              "android.enableJetifier": "true",
+              "android.suppressUnsupportedCompileSdk": "35",
+              "kotlin.experimental.tryK2": "false"
             }
           }
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "androidStatusBar": {
       "barStyle": "light-content",

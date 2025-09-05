@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getCurrentLanguage } from './i18n';
 
 const API_BASE = Constants.expoConfig?.extra?.API_URL || 'http://localhost:4000';
 
@@ -18,6 +19,13 @@ export async function analyzeImage(localUri, preferences = {}) {
         const deviceId = await getDeviceId();
         form.append('deviceId', deviceId);
         form.append('preferences', JSON.stringify(preferences || {}));
+        // Pass current UI language to backend ('tr' or 'en')
+        try {
+            const lang = (getCurrentLanguage && typeof getCurrentLanguage === 'function') ? getCurrentLanguage() : 'en';
+            form.append('lang', lang && lang.startsWith('tr') ? 'tr' : 'en');
+        } catch (_) {
+            form.append('lang', 'en');
+        }
 
         console.log('Sending request to:', `${API_BASE}/api/analyze`);
         

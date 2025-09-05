@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { t } from '../services/i18n';
 
 const { width } = Dimensions.get('window');
 
@@ -16,13 +17,13 @@ const OnboardingScreen = ({ navigation }) => {
                             resizeMode="contain"
                         />
                     </View>
-                    <Text style={styles.appName}>Ciks</Text>
-                    <Text style={styles.tagline}>Kişisel Moda Asistanın</Text>
+                    <Text style={styles.appName}>{t('onboarding.appName')}</Text>
+                    <Text style={styles.tagline}>{t('onboarding.tagline')}</Text>
                 </View>
 
                 <View style={styles.descriptionContainer}>
                     <Text style={styles.description}>
-                        Aynada fotoğrafını çek, olmuş mu olmamış mı öğren. Tavsiye Al.
+                        {t('onboarding.description')}
                     </Text>
                 </View>
 
@@ -32,11 +33,11 @@ const OnboardingScreen = ({ navigation }) => {
                     activeOpacity={0.85}
                 >
                     <LinearGradient colors={["#FFD700", "#FFA500", "#FF6B6B"]} style={styles.buttonGradient}>
-                        <Text style={styles.buttonText}>Başla</Text>
+                        <Text style={styles.buttonText}>{t('onboarding.start')}</Text>
                     </LinearGradient>
                 </TouchableOpacity>
 
-                <Text style={styles.footerText}>Sadece 3 tıklama ile ciks ol!</Text>
+                <Text style={styles.footerText}>{t('onboarding.footer')}</Text>
             </View>
         </LinearGradient>
     );
