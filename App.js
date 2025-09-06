@@ -8,9 +8,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
 import adMobService from './src/services/admob';
 import { getCurrentLanguage } from './src/services/i18n';
-import { setLanguage } from './src/services/i18n';
-setLanguage('en'); // test için
-
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import PhotoCaptureScreen from './src/screens/PhotoCaptureScreen';
 import AnalysisScreen from './src/screens/AnalysisScreen';

@@ -174,12 +174,12 @@ const resources = {
 
 const deviceLocales = Array.isArray(Localization.locales) && Localization.locales.length > 0
   ? Localization.locales
-  : [{ languageCode: (Localization.locale && Localization.locale.split('-')[0]) || 'en' }];
+  : [{ languageCode: (Localization.locale && Localization.locale.split('-')[0]) || 'tr' }];
 
-const primaryCandidate = deviceLocales[0]?.languageCode || (Localization.locale && Localization.locale.split('-')[0]) || 'en';
+const primaryCandidate = deviceLocales[0]?.languageCode || (Localization.locale && Localization.locale.split('-')[0]) || 'tr';
 const primaryLang = String(primaryCandidate).toLowerCase();
 
-let currentLang = resources[primaryLang] ? primaryLang : 'en';
+let currentLang = resources[primaryLang] ? primaryLang : 'tr';
 
 export const setLanguage = (lang) => {
   if (resources[lang]) {

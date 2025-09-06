@@ -21,10 +21,10 @@ export async function analyzeImage(localUri, preferences = {}) {
         form.append('preferences', JSON.stringify(preferences || {}));
         // Pass current UI language to backend ('tr' or 'en')
         try {
-            const lang = (getCurrentLanguage && typeof getCurrentLanguage === 'function') ? getCurrentLanguage() : 'en';
+            const lang = (getCurrentLanguage && typeof getCurrentLanguage === 'function') ? getCurrentLanguage() : 'tr';
             form.append('lang', lang && lang.startsWith('tr') ? 'tr' : 'en');
         } catch (_) {
-            form.append('lang', 'en');
+            form.append('lang', 'tr');
         }
 
         console.log('Sending request to:', `${API_BASE}/api/analyze`);
