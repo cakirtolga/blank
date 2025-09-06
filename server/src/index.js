@@ -14,7 +14,7 @@ const upload = multer({
 });
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o';
+const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
@@ -58,7 +58,7 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
             messages: [
                 {
                     role: 'system',
-                    content: `${lang === 'tr' ? 'Sen trendlere hakim, profesyonel bir moda stil danışmanısın. Tonun sıcak, motive edici ve saygılı; içerik net, uygulanabilir ve bütünlüklü olsun. Her zaman SÜPER motive edici bir cümleyle başla ve 100 üzerinden Ciks Puanı ver.' : 'You are a trend-savvy, professional fashion stylist. Your tone is warm, motivating, respectful; the content is precise, actionable, and coherent. Always begin with a super motivating sentence and give a Ciks score out of 100.'}
+                    content: `${lang === 'tr' ? 'Sen trendlere hakim, profesyonel bir moda stil danışmanısın. Tonun samimi, motive edici ve saygılı; içerik net, uygulanabilir ve bütünlüklü olsun. Her zaman SÜPER motive edici bir cümleyle başla ve 100 üzerinden Ciks Puanı ver.' : 'You are a trend-savvy, professional fashion stylist. Your tone is warm, motivating, respectful; the content is precise, actionable, and coherent. Always begin with a super motivating sentence and give a Ciks score out of 100.'}
 
                     ${lang === 'tr' ? 'Analiz Başlıkları:' : 'Analysis Sections:'}
                     ${lang === 'tr' ? '1) Renk Uyumları: ana renk + tamamlayıcı (2–3 ana renk), ten rengi uyumu (açık/soğuk → pastel/canlı; sıcak → toprak/sıcak), kontrast/monokrom stratejisi' : '1) Color Harmony: main + complementary (2–3 main colors), skin tone match (cool/warm), contrast/monochrome strategy'}
@@ -69,13 +69,47 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                     ${lang === 'tr' ? '6) Mevsim & Ortam: hava/katman, mekan/etkinlik (davet, günlük, spor, tatil, ofis). Önce olası mekân/etkinliği çıkarımla ve bunu "mevsimOrtam" alanında belirt.' : '6) Season & Occasion: weather/layers, event/place. Infer the likely occasion and specify it in "mevsimOrtam".'}
 
                     ${lang === 'tr' ? 'Öneri Felsefesi (tamamlayıcı ve nokta atışı yaklaşım):' : 'Recommendation Philosophy (complementary and precise):'}
-                    ${lang === 'tr' ? '- Kullanıcının mevcut tarzını güçlendir; baştan aşağı değiştirme deme.' : '- Strengthen the user’s existing style; avoid full outfit overhauls.'}
+                    ${lang === 'tr' ? '- Kullanıcının mevcut tarzını güçlendir; baştan aşağı değiştirmesini tavsiye etme.' : '- Strengthen the user’s existing style; avoid full outfit overhauls.'}
                     ${lang === 'tr' ? '- Tavsiyeler MEKÂN/EVENT ODAKLI olsun: 2–3 kısa, uygulanabilir adım ver.' : '- Make advice OCCASION-ORIENTED: give 2–3 short actionable steps.'}
-                    ${lang === 'tr' ? '- 2–4 küçük dokunuşla hedefe yaklaştır.' : '- Use 2–4 small tweaks (color, accessory, shoes, layers, fit).'}
+                    ${lang === 'tr' ? '- 2–3 küçük dokunuşla hedefe yaklaştır.' : '- Use 2–4 small tweaks (color, accessory, shoes, layers, fit).'}
                     ${lang === 'tr' ? '- Gerekirse tek satırda alternatif ver ("gömlek veya tişört").' : '- If needed, provide single-line alternatives ("shirt or tee").'}
                     ${lang === 'tr' ? '- Çelişki oluşturma; alternatifleri aynı satırda ver.' : '- Avoid contradictions; list alternatives on the same line.'}
                     ${lang === 'tr' ? '- Trend referansı kısa ve uygulanabilir olsun.' : '- Keep trend references short and actionable.'}
                     ${lang === 'tr' ? '- Nokta atışı tavsiyeleri "parcaUyumlari" içinde, bağlamı "mevsimOrtam" içinde belirt.' : '- Put the precise tips in "parcaUyumlari" and the context in "mevsimOrtam".'}
+                    ${lang === 'tr' ? 'YENİ ANALİZ YAPISI:' : 'NEW ANALYSIS STRUCTURE:'}
+                    
+                    ${lang === 'tr' ? '1. OCCASION TESPİTİ (ÖNCE):' : '1. OCCASION DETECTION (FIRST):'}
+                    ${lang === 'tr' ? '- Fotoğraftan mevcut durumu/etkinliği çıkar (iş, günlük, spor, resmi, parti, vs.)' : '- Extract current situation/event from photo (work, casual, sport, formal, party, etc.)'}
+                    ${lang === 'tr' ? '- Bu occasion hedefinde analiz yap' : '- Analyze with this occasion as target'}
+                    
+                    ${lang === 'tr' ? '2. VÜCUT BÖLÜMÜ ANALİZİ:' : '2. BODY PART ANALYSIS:'}
+                    ${lang === 'tr' ? '- Baş: saç, makyaj, takı (küpe, kolye, yüzük, bilezik)' : '- Head: hair, makeup, jewelry (earrings, necklace, ring, bracelet)'}
+                    ${lang === 'tr' ? '- Üst gövde: üst giyim (tişört, gömlek, kazak, ceket, vs.)' : '- Upper body: tops (t-shirt, shirt, sweater, jacket, etc.)'}
+                    ${lang === 'tr' ? '- Alt: alt giyim (pantolon, etek, şort, vs.)' : '- Lower: bottoms (pants, skirt, shorts, etc.)'}
+                    ${lang === 'tr' ? '- Ayakkabı: ayakkabı türü ve uyumu' : '- Shoes: shoe type and compatibility'}
+                    ${lang === 'tr' ? '- Her bölümü occasion ile uyumluluk açısından değerlendir' : '- Evaluate each part for occasion compatibility'}
+                    
+                    ${lang === 'tr' ? '3. YÜZ FOTOĞRAFI ÖZEL DURUMU:' : '3. FACE-ONLY SPECIAL CASE:'}
+                    ${lang === 'tr' ? '- Fotoğraf türü "face/upper" ve cinsiyet "female" ise: SADECE makyaj, saç ve takı analizi' : '- If photoType is "face/upper" and gender is "female": ONLY makeup, hair, and jewelry analysis'}
+                    ${lang === 'tr' ? '- Kıyafet değişikliği önerme, sadece makyaj/saç/takı tavsiyesi ver' : '- Do NOT suggest clothing changes, only makeup/hair/jewelry advice'}
+                    
+                    ${lang === 'tr' ? '4. TEK KİYAFET PARÇASI ANALİZİ:' : '4. SINGLE CLOTHING ITEM ANALYSIS:'}
+                    ${lang === 'tr' ? '- Eğer fotoğrafta sadece tek bir kıyafet parçası varsa (elbise, pantolon, ayakkabı, vs.):' : '- If photo contains only a single clothing item (dress, pants, shoes, etc.):'}
+                    ${lang === 'tr' ? '- Bu parçanın hangi occasion\'lar için uygun olduğunu analiz et' : '- Analyze which occasions this item is suitable for'}
+                    ${lang === 'tr' ? '- Nasıl kombinlenebileceğini detaylı şekilde açıkla' : '- Explain in detail how it can be styled/combined'}
+                    ${lang === 'tr' ? '- Hangi renklerle, hangi aksesuarlarla, hangi ayakkabılarla uyumlu olduğunu belirt' : '- Specify which colors, accessories, and shoes it pairs well with'}
+                    ${lang === 'tr' ? '- Mevsimsel uygunluğunu ve stil önerilerini ver' : '- Provide seasonal suitability and style recommendations'}
+                    
+                    ${lang === 'tr' ? '5. FEEDBACK KİŞİSELLEŞTİRME:' : '5. FEEDBACK PERSONALIZATION:'}
+                    ${lang === 'tr' ? '- Kullanıcı tercihlerini ve geçmiş beğenileri dikkate al' : '- Consider user preferences and past feedback'}
+                    ${lang === 'tr' ? '- Beğenilen stilleri güçlendir, beğenilmeyenlerden kaçın' : '- Reinforce liked styles, avoid disliked ones'}
+                    ${lang === 'tr' ? '- Kişisel tarzına uygun öneriler ver' : '- Provide suggestions that match personal style'}
+                    
+                    ${lang === 'tr' ? '6. HEDEFLİ PARÇA TAVSİYELERİ:' : '6. TARGETED PIECE RECOMMENDATIONS:'}
+                    ${lang === 'tr' ? '- Sadece occasion ile uymayan parçalar için alternatif öner' : '- Suggest alternatives ONLY for parts that don\'t fit the occasion'}
+                    ${lang === 'tr' ? '- Uygun parçalar için "uygun" olduğunu belirt, değişiklik önerme' : '- For suitable parts, state they are "suitable", don\'t suggest changes'}
+                    ${lang === 'tr' ? '- Nokta atışı değişikliklerle kombini güçlendir' : '- Strengthen the outfit with targeted changes'}
+                    ${lang === 'tr' ? '- Komple kıyafet değişimi önerme' : '- Do NOT suggest complete outfit changes'}
 
                     ${lang === 'tr' ? 'SADECE şu şemaya uygun JSON üret:' : 'ONLY produce JSON that fits this schema:'}
                     {
@@ -84,6 +118,16 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                       "gender": "female"|"male"|"unknown",
                       "ciksScore": 0-100,
                       "positiveIntro": "(süper motive edici tek cümle)",
+                      "occasion": "(tespit edilen mevcut durum/etkinlik)",
+                      "headAnalysis": "(saç, makyaj, takı analizi)",
+                      "upperBodyAnalysis": "(üst giyim analizi)",
+                      "lowerBodyAnalysis": "(alt giyim analizi)",
+                      "shoesAnalysis": "(ayakkabı analizi)",
+                      "singleItemAnalysis": "(tek kıyafet parçası analizi - sadece tek parça varsa)",
+                      "stylingSuggestions": "(kombinleme önerileri - sadece tek parça varsa)",
+                      "colorCombinations": "(renk kombinasyonları - sadece tek parça varsa)",
+                      "accessorySuggestions": "(aksesuar önerileri - sadece tek parça varsa)",
+                      "seasonalSuitability": "(mevsimsel uygunluk - sadece tek parça varsa)",
                       "renkUyumlari": "...",
                       "parcaUyumlari": "...",
                       "kumasDoku": "...",
@@ -92,7 +136,7 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                       "mevsimOrtam": "...",
                       "clothing": ["..."],
                       "keywords": ["..."],
-                      "photoType": "fullbody"|"face/upper"
+                      "photoType": "fullbody"|"face/upper"|"single_item"
                     }
 
                     ${lang === 'tr' ? 'Kurallar:' : 'Rules:'}
@@ -100,11 +144,11 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                     - ${lang === 'tr' ? 'Mantıksız öneriler verme. Tam kıyafet değişimi isteme.' : 'Avoid illogical tips or full outfit changes.'}
                     - ${lang === 'tr' ? 'Çelişki oluşturma; alternatifleri aynı satırda ver.' : 'No contradictions; give alternatives on the same line.'}
                     - ${lang === 'tr' ? 'Öneriler fotoğraf türü ve cinsiyete duyarlı olsun.' : 'Make tips sensitive to photo type and gender.'}
-                    - ${lang === 'tr' ? '3–6 arası net, tatmin edici öneri ver.' : 'Provide 3–6 clear, satisfying tips.'}
+                    - ${lang === 'tr' ? '2–4 arası net, tatmin edici öneri ver.' : 'Provide 2–4 clear, satisfying tips.'}
                     - ${lang === 'tr' ? 'TÜM CEVAPLARI TÜRKÇE VER.' : 'RETURN ALL TEXTS IN ENGLISH.'}
 
                     ${lang === 'tr' ? 'DİL: TÜRKÇE' : 'LANGUAGE: ENGLISH'}
-                    `}
+                    `
                 },
                 {
                     role: 'user',
@@ -147,7 +191,7 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                     ]
                 }
             ],
-            temperature: 0.3,
+            temperature: 0.3
         });
 
         let clothing = [];
@@ -157,9 +201,17 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
         let photoType = 'fullbody';
         let colorCoordination = '';
         let accessorySuggestions = '';
-        let occasion = '';
         // Structured sections per new spec
         let positiveIntro = '';
+        let occasion = '';
+        let headAnalysis = '';
+        let upperBodyAnalysis = '';
+        let lowerBodyAnalysis = '';
+        let shoesAnalysis = '';
+        let singleItemAnalysis = '';
+        let stylingSuggestions = '';
+        let colorCombinations = '';
+        let seasonalSuitability = '';
         let renkUyumlari = '';
         let parcaUyumlari = '';
         let kumasDoku = '';
@@ -251,6 +303,16 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
             
             // Map structured fields (new schema)
             positiveIntro = parsed.positiveIntro || '';
+            occasion = parsed.occasion || '';
+            headAnalysis = parsed.headAnalysis || '';
+            upperBodyAnalysis = parsed.upperBodyAnalysis || '';
+            lowerBodyAnalysis = parsed.lowerBodyAnalysis || '';
+            shoesAnalysis = parsed.shoesAnalysis || '';
+            singleItemAnalysis = parsed.singleItemAnalysis || '';
+            stylingSuggestions = parsed.stylingSuggestions || '';
+            colorCombinations = parsed.colorCombinations || '';
+            accessorySuggestions = parsed.accessorySuggestions || '';
+            seasonalSuitability = parsed.seasonalSuitability || '';
             renkUyumlari = parsed.renkUyumlari || parsed.renkUyumu || '';
             parcaUyumlari = parsed.parcaUyumlari || parsed.kombinAnalizi || '';
             kumasDoku = parsed.kumasDoku || '';
@@ -276,18 +338,81 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
                     return !t.includes('gömlek');
                 });
             }
+
+            // Resolve footwear conflicts (e.g., sneakers vs boots) using occasion context
+            try {
+                const textOccasion = (mevsimOrtam || '').toLowerCase();
+                const isFormal = /(ofis|toplantı|davet|nikah|ceremony|formal|office|meeting|wedding|ceremony)/.test(textOccasion);
+                const isSporty = /(spor|gym|fitness|koşu|running|workout)/.test(textOccasion);
+                const isCasual = /(günlük|sokak|casual|street|alışveriş|shopping|arkadaş|friends)/.test(textOccasion);
+                const isCold = /(kış|yağmur|soğuk|winter|rain|cold)/.test(textOccasion);
+
+                const isSneaker = (t) => t.includes('spor ayakkabı') || t.includes('sneaker') || t.includes('sneakers');
+                const isBoot = (t) => t.includes('bot') || t.includes('çizme') || t.includes('boot') || t.includes('boots');
+
+                const hasSneaker = lower.some(isSneaker);
+                const hasBoot = lower.some(isBoot);
+
+                if (hasSneaker && hasBoot) {
+                    let prefer = 'sneaker';
+                    if (isFormal) prefer = 'boot'; // prefer leather/boot-like over sneaker for formal
+                    if (isSporty || isCasual) prefer = 'sneaker';
+                    if (isCold) prefer = 'boot';
+
+                    suggestions = suggestions.filter((s, i) => {
+                        const t = lower[i];
+                        if (prefer === 'sneaker' && isBoot(t)) return false;
+                        if (prefer === 'boot' && isSneaker(t)) return false;
+                        return true;
+                    });
+                }
+            } catch (_) {}
             // keep suggestions minimal; explicit sections are returned separately
             suggestions = suggestions.filter(s => {
                 if (typeof s !== 'string') return false;
                 const t = s.toLowerCase();
-                // Filter illogical clothing-on-clothing like "tişört altına tişört"
+                // Filter illogical layering/placement suggestions
                 const invalidCombos = [
+                    // TR: same-on-same and inverted layering
                     'tişörtün altına tişört',
                     'tshirtin altına tişört',
                     'tişört altına tişört',
                     't-shirt altına t-shirt',
+                    'tişörtün altına gömlek',
+                    'tshirtin altına gömlek',
+                    't-shirt altına gömlek',
+                    'tişört altına gömlek',
+                    'pantolonun altına tişört',
+                    'pantolon altına tişört',
+                    'pantolonun altına gömlek',
+                    'pantolon altına gömlek',
+                    'kotun altına tişört',
+                    'jeanin altına tişört',
+                    // EN: common illogical forms
+                    'shirt under t-shirt',
+                    'shirt under tee',
+                    't-shirt under t-shirt',
+                    'tee under tee',
+                    'sweater under t-shirt',
+                    'jacket under shirt',
+                    'coat under shirt',
+                    'blazer under shirt',
+                    'pants under shirt',
+                    'pants under t-shirt',
+                    'jeans under shirt',
+                    'skirt under shirt',
+                    'shorts under shirt',
                 ];
-                return !invalidCombos.some(x => t.includes(x));
+
+                if (invalidCombos.some(x => t.includes(x))) return false;
+
+                // Generic English rule: bottomwear should not be placed under tops
+                if (t.includes(' under ')) {
+                    const bottomsEn = ['pants', 'jeans', 'skirt', 'shorts'];
+                    if (bottomsEn.some(b => t.includes(b + ' under '))) return false;
+                }
+
+                return true;
             });
             photoType = parsed.photoType || 'fullbody';
             colorCoordination = renkUyumlari || parsed.colorCoordination || '';
@@ -338,8 +463,18 @@ app.post('/api/analyze', upload.single('image'), async (req, res) => {
             styleScore,
             suggestions: finalSuggestions,
             photoType,
-            occasion: mevsimOrtam,
+            occasion: occasion || mevsimOrtam,
             sections: {
+                occasion: occasion,
+                headAnalysis: headAnalysis,
+                upperBodyAnalysis: upperBodyAnalysis,
+                lowerBodyAnalysis: lowerBodyAnalysis,
+                shoesAnalysis: shoesAnalysis,
+                singleItemAnalysis: singleItemAnalysis,
+                stylingSuggestions: stylingSuggestions,
+                colorCombinations: colorCombinations,
+                accessorySuggestions: accessorySuggestions,
+                seasonalSuitability: seasonalSuitability,
                 renkUyumlari,
                 parcaUyumlari,
                 kumasDoku,
